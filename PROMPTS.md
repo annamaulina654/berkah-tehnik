@@ -238,11 +238,52 @@ Halaman /admin masih menampilkan data contoh dan belum terlindungi
 
 ## US-05 Ganti password
 
-**Prompt:**
+**Prompt:** *(disusun dengan bantuan Claude)*
 
-**Hasil:**
+```
+Konteks: Baca AGENTS.md, docs/user-stories.md bagian US-05, dan
+docs/rancangan-teknis.md. Periksa app/admin/password/page.jsx,
+app/admin/actions.js (aksi masuk dan keluar sudah ada), dan
+lib/supabase/sesi.js. Ikuti pola form login: komponen client terpisah,
+useActionState, tombol "Memproses..." saat mengirim.
 
-**Perbaikan:**
+Tugas: kerjakan US-05, ganti password admin yang sedang login.
+1. Buat helper requireAdmin() di lib/supabase/admin.js: memakai
+   buatSupabaseSesi(), memanggil auth.getUser(), dan jika tidak ada user
+   langsung redirect ke /admin/login. Jika ada, kembalikan { supabase, user }.
+   Helper ini akan dipakai ulang di US-06 dan fitur admin berikutnya.
+2. Di app/admin/actions.js tambahkan Server Action gantiPassword:
+   - Panggil requireAdmin() lebih dulu.
+   - Validasi di server: password baru minimal 8 karakter dan sama dengan
+     konfirmasi. Jika tidak, kembalikan pesan error yang jelas.
+   - Ganti dengan supabase.auth.updateUser({ password }).
+   - Jika Supabase menolak (misalnya password terlalu lemah atau sama dengan
+     yang lama), tampilkan pesan yang mudah dipahami tanpa membocorkan detail
+     teknis.
+   - Jika berhasil, kembalikan pesan "Password berhasil diganti." dan
+     kosongkan isian.
+3. Hubungkan form di app/admin/password/page.jsx ke aksi itu. Pesan berhasil
+   berwarna hijau, pesan error berwarna bahaya.
+4. Hapus CatatanBelumAktif dari halaman ini.
+
+Batas: jangan membuat proxy.js atau proteksi halaman lain (itu US-06).
+Jangan mencatat password di console atau log. Jangan mengubah aksi masuk
+dan keluar. Jangan memasang paket baru. Jangan menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah. Cara uji: password 5 karakter
+(ditolak), konfirmasi berbeda (ditolak), password valid (berhasil), lalu
+Keluar dan login dengan password baru (berhasil) dan password lama (ditolak).
+```
+
+**Hasil:** Form /admin/password mengganti password admin yang sedang
+login lewat Server Action gantiPassword dengan supabase.auth.updateUser.
+Helper requireAdmin() dibuat di lib/supabase/admin.js untuk dipakai ulang.
+Pengujian lulus: password 5 karakter ditolak, konfirmasi berbeda ditolak,
+password valid menampilkan "Password berhasil diganti.", setelah keluar
+password lama ditolak dan password baru berhasil login.
+
+**Perbaikan:** Tidak ada perubahan kode. Saat pengujian sempat muncul
+error server (lihat bagian Debugging: crash Node.js saat membaca CSS).
 
 ## US-06 Proteksi halaman admin
 

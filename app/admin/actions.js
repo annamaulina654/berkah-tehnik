@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { buatSupabaseSesi } from "@/lib/supabase/sesi";
+import { requireAdmin } from "@/lib/supabase/admin";
 
 const PESAN_LOGIN_GAGAL = "Email atau password salah.";
 
@@ -38,4 +39,43 @@ export async function keluar() {
   }
 
   redirect("/admin/login");
+}
+
+export async function gantiPassword(stateSebelumnya, formData) {
+  // Cek login di server sebelum apa pun; tidak login -> redirect ke /admin/login.
+  const { supabase } = await requireAdmin();
+
+  const passwordBaru = String(formData.get("password_baru") ?? "");
+  const konfirmasi = String(formData.get("konfirmasi_password") ?? "");
+
+  if (passwordBaru.length < 8) {
+    return { berhasil: false, pesan: "Password baru minimal 8 karakter." };
+  }
+  if (passwordBaru !== konfirmasi) {
+    return { berhasil: false, pesan: "Konfirmasi password tidak sama. Ketik ulang password baru." };
+  }
+
+  try {
+    const { error } = await supabase.auth.updateUser({ password: passwordBaru });
+
+    if (error) {
+      // Jangan mencatat password; cukup kode error-nya.
+      console.error("Ganti password ditolak:", error.code ?? error.status);
+      if (error.code === "same_password") {
+        return { berhasil: false, pesan: "Password baru harus berbeda dari password sekarang." };
+      }
+      if (error.code === "weak_password") {
+        return {
+          berhasil: false,
+          pesan: "Password terlalu lemah. Pakai gabungan huruf besar, huruf kecil, dan angka.",
+        };
+      }
+      return { berhasil: false, pesan: "Password gagal diganti. Coba lagi beberapa saat lagi." };
+    }
+  } catch (err) {
+    console.error("Ganti password gagal diproses:", err.message);
+    return { berhasil: false, pesan: "Password gagal diganti. Coba lagi beberapa saat lagi." };
+  }
+
+  return { berhasil: true, pesan: "Password berhasil diganti." };
 }
