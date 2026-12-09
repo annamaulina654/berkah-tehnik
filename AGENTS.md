@@ -58,3 +58,13 @@ Aplikasi ini adalah katalog layanan servis Berkah Tehnik (pasang dan servis AC s
 - Tabel `produk` dipakai untuk menyimpan LAYANAN servis. Nama tabel dan kolom tetap, tetapi semua teks di tampilan memakai kata "layanan", bukan "produk".
 - Harga tidak ditampilkan dalam angka. Tampilkan teks "Harga menyesuaikan kerusakan, dicek dulu oleh teknisi".
 - Fitur khusus klien (US-K1 formulir permintaan servis, US-K2 kelola permintaan) dijelaskan di `docs/PRD.md` dan dikerjakan setelah US-01 s.d. US-06.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

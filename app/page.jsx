@@ -1,12 +1,31 @@
 import KartuProduk from "@/components/KartuProduk";
-import CatatanBelumAktif from "@/components/CatatanBelumAktif";
-import { produkContoh } from "@/lib/data-contoh";
+import { buatSupabaseServer } from "@/lib/supabase/server";
 import { toko } from "@/lib/toko";
 
-// US-01: halaman ini masih memakai data contoh.
-// Tugas peserta: ambil daftar produk dari tabel "produk" di Supabase, di sisi server.
-export default function HalamanKatalog() {
-  const daftarProduk = produkContoh;
+// Selalu ambil data terbaru dari database setiap kali halaman dibuka.
+export const dynamic = "force-dynamic";
+
+async function ambilDaftarLayanan() {
+  try {
+    const supabase = buatSupabaseServer();
+    const { data, error } = await supabase
+      .from("produk")
+      .select("id, nama, harga, foto_url, kategori")
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Gagal memuat layanan:", error.message);
+      return { daftar: [], gagal: true };
+    }
+    return { daftar: data ?? [], gagal: false };
+  } catch (err) {
+    console.error("Gagal memuat layanan:", err.message);
+    return { daftar: [], gagal: true };
+  }
+}
+
+export default async function HalamanKatalog() {
+  const { daftar: daftarLayanan, gagal } = await ambilDaftarLayanan();
 
   return (
     <>
@@ -20,16 +39,21 @@ export default function HalamanKatalog() {
 
       <section aria-labelledby="judul-produk" className="flex flex-col gap-5">
         <h2 id="judul-produk" className="text-xl font-bold">
-          Produk kami
+          Layanan kami
         </h2>
-        <CatatanBelumAktif>
-          Masih data contoh. Sambungkan ke database: lihat US-01 di docs/user-stories.md.
-        </CatatanBelumAktif>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {daftarProduk.map((produk) => (
-            <KartuProduk key={produk.id} produk={produk} />
-          ))}
-        </div>
+        {gagal ? (
+          <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
+            Layanan gagal dimuat. Coba muat ulang halaman.
+          </p>
+        ) : daftarLayanan.length === 0 ? (
+          <p className="rounded-2xl bg-permukaan px-4 py-6 text-teks">Belum ada layanan</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            {daftarLayanan.map((produk) => (
+              <KartuProduk key={produk.id} produk={produk} />
+            ))}
+          </div>
+        )}
       </section>
     </>
   );
