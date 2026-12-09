@@ -145,11 +145,49 @@ halaman tidak ditemukan.
 
 ## US-03 Pesan via WhatsApp
 
-**Prompt:**
+**Prompt:** *(disusun dengan bantuan Claude)*
 
-**Hasil:**
+```
+Konteks: Baca AGENTS.md (termasuk Konteks Berkah Tehnik), DESIGN.md,
+docs/user-stories.md bagian US-03, dan docs/rancangan-teknis.md bagian
+WhatsApp. Periksa components/TombolWhatsApp.jsx, app/produk/[id]/page.jsx,
+lib/toko.js, dan lib/format.js.
 
-**Perbaikan:**
+Tugas: kerjakan US-03, tombol WhatsApp di halaman detail layanan.
+1. Ubah TombolWhatsApp menjadi tautan (bukan button) ke
+   https://wa.me/<toko.nomorWhatsApp>?text=<pesan>, dengan pesan
+   di-encode memakai encodeURIComponent.
+2. Isi pesan:
+   - Jika harga > 0:
+     "Halo Berkah Tehnik, saya ingin memesan <nama layanan>
+     (mulai <harga format rupiah>). Keluhan saya: "
+   - Jika harga 0:
+     "Halo Berkah Tehnik, saya ingin memesan <nama layanan>
+     (harga menyesuaikan kerusakan). Keluhan saya: "
+3. Teks tombol: "Pesan via WhatsApp". Warna tombol hijau WhatsApp #25D366
+   dengan teks putih tebal; boleh ditambah ikon WhatsApp sederhana dari SVG
+   inline, tanpa paket baru.
+4. Buka di tab baru dengan target="_blank" dan rel="noopener noreferrer".
+5. Hapus CatatanBelumAktif terkait WhatsApp dari app/produk/[id]/page.jsx.
+   Jika CatatanBelumAktif tidak dipakai lagi di file itu, hapus juga import-nya.
+
+Batas: hanya ubah components/TombolWhatsApp.jsx dan app/produk/[id]/page.jsx.
+Jangan mengirim pesan otomatis. Jangan memasang paket baru. Jangan
+menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah. Cara uji: buka detail Servis AC,
+tekan tombol, pastikan WhatsApp terbuka ke nomor 6285788586366 dengan
+pesan berisi "Servis AC" dan keterangan harganya. Ulangi untuk satu
+layanan lain.
+```
+
+**Hasil:** Tombol "Pesan via WhatsApp" berwarna hijau di halaman detail
+membuka WhatsApp ke nomor 6285788586366 di tab baru. Pesan sudah terisi
+nama layanan dan keterangan harga, contoh: "Halo Berkah Tehnik, saya ingin
+memesan Servis AC (harga menyesuaikan kerusakan). Keluhan saya: ".
+Diuji pada Servis AC dan Servis Kulkas di laptop dan HP.
+
+**Perbaikan:** Tidak ada.
 
 ## US-04 Login admin
 

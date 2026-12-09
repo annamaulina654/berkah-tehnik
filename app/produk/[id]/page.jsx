@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import TombolWhatsApp from "@/components/TombolWhatsApp";
-import CatatanBelumAktif from "@/components/CatatanBelumAktif";
 import LabelHarga from "@/components/LabelHarga";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 
@@ -71,7 +70,6 @@ export default async function HalamanDetailProduk({ params }) {
           </li>
         </ul>
         <TombolWhatsApp produk={produk} />
-        <CatatanBelumAktif>Tombol pesan belum berfungsi: lihat US-03.</CatatanBelumAktif>
       </div>
     </article>
   );
