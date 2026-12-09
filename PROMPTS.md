@@ -287,11 +287,56 @@ error server (lihat bagian Debugging: crash Node.js saat membaca CSS).
 
 ## US-06 Proteksi halaman admin
 
-**Prompt:**
+**Prompt:** *(disusun dengan bantuan Claude)*
 
-**Hasil:**
+```
+Konteks: Baca AGENTS.md (bagian Aturan keamanan dan Catatan Next.js 16),
+docs/user-stories.md bagian US-06, docs/rancangan-teknis.md, dan
+docs/checklist-keamanan.md. Periksa lib/supabase/sesi.js,
+lib/supabase/admin.js (requireAdmin sudah ada), app/admin/actions.js,
+dan semua halaman di app/admin/.
 
-**Perbaikan:**
+Tugas: kerjakan US-06, proteksi semua halaman dan aksi admin.
+1. Buat proxy.js di root proyek (Next.js 16, pengganti middleware.js).
+   - Berlaku untuk /admin dan semua turunannya.
+   - Buat client Supabase dengan createServerClient (@supabase/ssr),
+     SUPABASE_URL, dan SUPABASE_PUBLISHABLE_KEY, yang membaca cookie dari
+     request dan menulis cookie yang diperbarui ke response.
+   - Periksa user dengan auth.getUser().
+   - Belum login dan membuka /admin selain /admin/login -> redirect ke
+     /admin/login.
+   - Sudah login dan membuka /admin/login -> redirect ke /admin.
+2. Lapisan kedua: panggil requireAdmin() di awal setiap halaman admin
+   (kecuali /admin/login), yaitu app/admin/page.jsx, app/admin/password,
+   app/admin/produk/baru, dan app/admin/produk/[id]/ubah.
+3. Pastikan setiap Server Action yang mengubah data di app/admin/actions.js
+   memanggil requireAdmin() di awal (gantiPassword sudah; aksi masuk dan
+   keluar tidak perlu).
+4. Hapus bagian "belum terlindungi" dari CatatanBelumAktif di
+   app/admin/page.jsx. Keterangan data contoh untuk US-07 tetap dibiarkan.
+
+Batas: jangan mengubah tampilan, isi tabel admin, atau halaman pengunjung.
+Jangan mengubah RLS atau docs/schema.sql. Jangan memasang paket baru.
+Jangan menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah. Cara uji di jendela incognito
+(belum login): buka /admin, /admin/password, /admin/produk/baru, dan
+/admin/produk/1/ubah, semuanya harus dialihkan ke /admin/login. Setelah
+login semua bisa dibuka, dan membuka /admin/login dialihkan ke /admin.
+Halaman pengunjung (/ dan /produk/[id]) tetap bisa dibuka tanpa login.
+```
+
+**Hasil:** proxy.js di root proyek memeriksa sesi untuk semua rute
+/admin. Proteksi dibuat dua lapis: proxy.js dan requireAdmin() di setiap
+halaman admin serta di setiap Server Action yang mengubah data.
+Pengujian di jendela incognito lulus: /admin, /admin/password,
+/admin/produk/baru, dan /admin/produk/1/ubah dialihkan ke /admin/login
+saat belum login. Setelah login semua halaman bisa dibuka, dan
+/admin/login dialihkan ke /admin. Katalog dan detail layanan tetap bisa
+dibuka tanpa login. Setelah Keluar, /admin kembali dialihkan ke login.
+Pengujian diulang di link Vercel dengan hasil yang sama.
+
+**Perbaikan:** Tidak ada.
 
 ## Debugging dan fitur bonus
 

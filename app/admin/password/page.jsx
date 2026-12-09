@@ -1,7 +1,10 @@
 import NavAdmin from "@/components/NavAdmin";
 import FormGantiPassword from "@/components/FormGantiPassword";
+import { requireAdmin } from "@/lib/supabase/admin";
 
-export default function HalamanGantiPassword() {
+export default async function HalamanGantiPassword() {
+  await requireAdmin();
+
   return (
     <div className="flex flex-col gap-6 py-8">
       <NavAdmin />
