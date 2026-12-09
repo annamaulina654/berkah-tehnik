@@ -50,3 +50,11 @@ Identitas toko (nama, nomor WhatsApp, alamat, jam buka) ada di `lib/toko.js`.
 5. Jangan menjalankan perintah Git apa pun (commit, push, dan lainnya dilakukan manual oleh pengguna).
 6. Hapus komponen `CatatanBelumAktif` dari halaman yang fiturnya sudah selesai.
 7. Setelah selesai, jelaskan singkat: file apa saja yang diubah dan cara mengetesnya.
+
+## Konteks Berkah Tehnik
+
+Aplikasi ini adalah katalog layanan servis Berkah Tehnik (pasang dan servis AC serta elektronik rumah tangga).
+
+- Tabel `produk` dipakai untuk menyimpan LAYANAN servis. Nama tabel dan kolom tetap, tetapi semua teks di tampilan memakai kata "layanan", bukan "produk".
+- Harga tidak ditampilkan dalam angka. Tampilkan teks "Harga menyesuaikan kerusakan, dicek dulu oleh teknisi".
+- Fitur khusus klien (US-K1 formulir permintaan servis, US-K2 kelola permintaan) dijelaskan di `docs/PRD.md` dan dikerjakan setelah US-01 s.d. US-06.

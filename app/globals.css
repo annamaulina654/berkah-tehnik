@@ -8,16 +8,16 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --color-latar: #ffffff;
-  --color-permukaan: #f1f5f2;
-  --color-garis: #dde5e0;
-  --color-teks: #1b2420;
-  --color-teks-lembut: #5b6a62;
+  --color-permukaan: #f1f5f9;
+  --color-garis: #e2e8f0;
+  --color-teks: #1e293b;
+  --color-teks-lembut: #64748b;
 
-  --color-utama: #1f6b4f;
-  --color-utama-gelap: #154d39;
+  --color-utama: #0b2e59;
+  --color-utama-gelap: #071f3d;
 
-  --color-harga: #7a4e09;
-  --color-harga-latar: #fbefd8;
+  --color-harga: #0e6f78;
+  --color-harga-latar: #d9f4f5;
 
   --color-bahaya: #b42318;
 }

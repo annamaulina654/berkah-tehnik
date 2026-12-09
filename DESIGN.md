@@ -4,16 +4,18 @@ Ikuti panduan ini setiap kali membuat atau mengubah tampilan, supaya semua halam
 
 ## Warna
 
-| Token | Nilai awal | Dipakai untuk |
+Warna mengikuti identitas Berkah Tehnik: biru tua (`utama`), turquoise (`harga`), putih (`latar`), dan abu-abu (`permukaan`, `garis`, `teks-lembut`).
+
+| Token | Nilai | Dipakai untuk |
 | --- | --- | --- |
 | `latar` | `#ffffff` | Latar halaman dan kartu |
-| `permukaan` | `#f1f5f2` | Latar bagian sekunder, footer, kepala tabel |
-| `garis` | `#dde5e0` | Garis tepi dan pemisah |
-| `teks` | `#1b2420` | Teks utama |
-| `teks-lembut` | `#5b6a62` | Teks pendukung: kategori, keterangan |
-| `utama` | `#1f6b4f` | Tombol utama, tautan aktif, nama toko |
-| `utama-gelap` | `#154d39` | Tombol utama saat disorot |
-| `harga` / `harga-latar` | `#7a4e09` / `#fbefd8` | Label harga |
+| `permukaan` | `#f1f5f9` | Latar bagian sekunder, footer, kepala tabel |
+| `garis` | `#e2e8f0` | Garis tepi dan pemisah |
+| `teks` | `#1e293b` | Teks utama |
+| `teks-lembut` | `#64748b` | Teks pendukung: kategori, keterangan |
+| `utama` | `#0b2e59` | Tombol utama, tautan aktif, nama toko |
+| `utama-gelap` | `#071f3d` | Tombol utama saat disorot |
+| `harga` / `harga-latar` | `#0e6f78` / `#d9f4f5` | Label harga |
 | `bahaya` | `#b42318` | Aksi hapus dan pesan error |
 
 Pakai sebagai kelas Tailwind, misalnya `bg-utama`, `text-teks-lembut`, `border-garis`. Jangan menulis kode warna langsung di kelas.
