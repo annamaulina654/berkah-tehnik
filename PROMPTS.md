@@ -191,11 +191,50 @@ Diuji pada Servis AC dan Servis Kulkas di laptop dan HP.
 
 ## US-04 Login admin
 
-**Prompt:**
+**Prompt:** *(disusun dengan bantuan Claude)*
 
-**Hasil:**
+```
+Konteks: Baca AGENTS.md, DESIGN.md, docs/user-stories.md bagian US-04, dan
+docs/rancangan-teknis.md bagian "Dua jenis koneksi Supabase". Periksa
+app/admin/login/page.jsx, components/NavAdmin.jsx, components/Input.jsx,
+components/Tombol.jsx, dan lib/supabase/server.js.
 
-**Perbaikan:**
+Tugas: kerjakan US-04, login dan keluar admin.
+1. Buat koneksi sesi admin di lib/supabase/sesi.js memakai createServerClient
+   dari @supabase/ssr, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, dan cookies()
+   dari next/headers. Jangan memakai SUPABASE_SECRET_KEY untuk login.
+2. Buat app/admin/actions.js dengan Server Action:
+   - masuk: login dengan email dan password lewat Supabase Auth
+     (signInWithPassword). Berhasil -> redirect ke /admin. Gagal -> kembalikan
+     pesan "Email atau password salah." tanpa menyebut bagian mana yang salah.
+   - keluar: signOut lalu redirect ke /admin/login.
+3. Hubungkan form di app/admin/login/page.jsx ke aksi masuk. Tampilkan pesan
+   gagal di atas tombol, tombol menampilkan "Memproses..." dan tidak bisa
+   diklik dua kali saat mengirim. Jika perlu komponen client untuk form,
+   buat file terpisah; Supabase tetap hanya dipanggil di server.
+4. Ubah tombol Keluar di components/NavAdmin.jsx menjadi form yang memanggil
+   aksi keluar. Ganti teks menu "Produk" menjadi "Layanan".
+5. Hapus CatatanBelumAktif dari halaman login.
+
+Batas: jangan mengerjakan proteksi halaman (US-06) atau ganti password
+(US-05). Jangan menulis email atau password di kode. Jangan mengubah RLS,
+docs/schema.sql, atau halaman pengunjung. Jangan memasang paket baru.
+Jangan menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah. Cara uji: login dengan password
+salah (muncul pesan), login dengan akun benar (masuk ke /admin), refresh
+halaman (tetap masuk), lalu tekan Keluar (kembali ke /admin/login).
+```
+
+**Hasil:** Login memakai Supabase Auth lewat Server Action di
+app/admin/actions.js dengan koneksi sesi (publishable key + cookie).
+Password salah menampilkan "Email atau password salah." Login benar
+masuk ke /admin, sesi tetap ada setelah refresh, dan tombol Keluar
+mengembalikan ke /admin/login. Menu admin "Produk" diganti "Layanan".
+Halaman /admin masih menampilkan data contoh dan belum terlindungi
+(dikerjakan di US-06 dan US-07).
+
+**Perbaikan:** Tidak ada.
 
 ## US-05 Ganti password
 
