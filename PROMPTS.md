@@ -105,11 +105,43 @@ kosong, dan gagal).
 
 ## US-02 Detail layanan
 
-**Prompt:**
+**Prompt:** (disusun dengan bantuan Claude)
+Konteks: Baca AGENTS.md (termasuk Konteks Berkah Tehnik), DESIGN.md,
+docs/user-stories.md bagian US-02, dan docs/PRD.md bagian US-02. Periksa
+app/produk/[id]/page.jsx, koneksi Supabase server yang dibuat di US-01,
+dan components/KartuProduk.jsx untuk cara menampilkan harga.
 
-**Hasil:**
+Tugas: kerjakan US-02, halaman detail satu layanan.
+1. Ambil id dengan const { id } = await params, lalu ambil satu baris
+   tabel produk berdasarkan id di sisi server, memakai koneksi yang sudah ada.
+2. Tampilkan foto, kategori, nama, label harga (aturan sama dengan kartu:
+   harga > 0 "Mulai Rp...", harga 0 "Harga menyesuaikan kerusakan, dicek
+   dulu oleh teknisi"), dan deskripsi.
+3. Di bawah deskripsi tambahkan dua baris keterangan tetap:
+   "Garansi sesuai jenis kerusakan" dan
+   "Metode: teknisi datang ke lokasi, barang dibawa ke tempat servis,
+   atau konsultasi dulu sesuai kesepakatan".
+4. Tambahkan tautan "Kembali ke daftar layanan" ke halaman utama.
+5. Jika id tidak valid atau layanan tidak ada, panggil notFound().
+   Jika query gagal karena error lain, tampilkan pesan gagal memuat yang
+   jelas; jangan disamakan dengan tidak ditemukan.
+6. Jika label harga dipakai di dua tempat, boleh dipindah ke satu komponen
+   kecil agar tidak ditulis dua kali.
+7. Hapus CatatanBelumAktif dari halaman ini, KECUALI yang terkait tombol
+   WhatsApp (itu US-03, jangan dikerjakan sekarang).
 
-**Perbaikan:**
+Batas: jangan ubah halaman admin, warna, RLS, atau docs/schema.sql.
+Jangan memasang paket baru. Jangan menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah. Cara uji: buka dua layanan
+berbeda dari katalog, lalu buka /produk/999999 (harus tidak ditemukan).
+
+**Hasil:** Halaman detail menampilkan ikon, kategori, nama, label harga,
+deskripsi, keterangan garansi dan metode, serta tautan kembali.
+Detail berganti sesuai layanan yang diklik. /produk/999999 menampilkan
+halaman tidak ditemukan.
+
+**Perbaikan:** Tidak ada.
 
 ## US-03 Pesan via WhatsApp
 
