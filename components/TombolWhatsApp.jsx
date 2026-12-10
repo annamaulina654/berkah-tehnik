@@ -3,10 +3,14 @@ import { formatRupiah } from "@/lib/format";
 
 // US-03: membuka WhatsApp toko dengan pesan terisi nama dan keterangan harga layanan.
 // Pesan hanya disiapkan; pengunjung sendiri yang menekan kirim di WhatsApp.
+// Tanpa `produk` (misalnya saat pencarian kosong), pesan berisi pertanyaan umum.
 export default function TombolWhatsApp({ produk }) {
-  const keteranganHarga =
-    produk.harga > 0 ? `mulai ${formatRupiah(produk.harga)}` : "harga menyesuaikan kerusakan";
-  const pesan = `Halo ${toko.nama}, saya ingin memesan ${produk.nama} (${keteranganHarga}). Keluhan saya: `;
+  let pesan = `Halo ${toko.nama}, saya ingin bertanya tentang layanan servis. Keluhan saya: `;
+  if (produk) {
+    const keteranganHarga =
+      produk.harga > 0 ? `mulai ${formatRupiah(produk.harga)}` : "harga menyesuaikan kerusakan";
+    pesan = `Halo ${toko.nama}, saya ingin memesan ${produk.nama} (${keteranganHarga}). Keluhan saya: `;
+  }
   const tautan = `https://wa.me/${toko.nomorWhatsApp}?text=${encodeURIComponent(pesan)}`;
 
   return (
