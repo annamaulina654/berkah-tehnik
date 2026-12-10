@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import TombolWhatsApp from "@/components/TombolWhatsApp";
 import LabelHarga from "@/components/LabelHarga";
+import Tombol from "@/components/Tombol";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 
 async function ambilLayanan(id) {
@@ -69,7 +70,12 @@ export default async function HalamanDetailProduk({ params }) {
             sesuai kesepakatan
           </li>
         </ul>
-        <TombolWhatsApp produk={produk} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <TombolWhatsApp produk={produk} />
+          <Tombol href={`/ajukan?layanan=${produk.id}`}>
+            Ajukan servis
+          </Tombol>
+        </div>
       </div>
     </article>
   );

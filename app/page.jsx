@@ -1,4 +1,5 @@
 import KartuProduk from "@/components/KartuProduk";
+import Tombol from "@/components/Tombol";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 import { toko } from "@/lib/toko";
 
@@ -35,6 +36,9 @@ export default async function HalamanKatalog() {
         </h1>
         <p className="mt-3 max-w-xl text-lg text-teks-lembut">{toko.tagline}</p>
         <p className="mt-4 text-sm text-teks-lembut">{toko.jamBuka}</p>
+        <Tombol href="/ajukan" className="mt-6">
+          Ajukan servis
+        </Tombol>
       </section>
 
       <section aria-labelledby="judul-produk" className="flex flex-col gap-5">

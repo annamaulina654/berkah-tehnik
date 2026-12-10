@@ -341,3 +341,84 @@ Pengujian diulang di link Vercel dengan hasil yang sama.
 ## Debugging dan fitur bonus
 
 Tambahkan bagian baru untuk setiap error yang kamu perbaiki atau fitur bonus yang kamu kerjakan.
+
+## US-K1 Formulir permintaan servis (khusus klien)
+
+**Persiapan database (tanpa prompt):** Tabel permintaan_servis dibuat
+lewat Supabase SQL Editor dengan docs/permintaan-servis.sql (disusun
+dengan bantuan Claude). RLS: pengunjung hanya boleh mengirim permintaan
+baru (status "menunggu", sumber "website") dan tidak boleh membaca data;
+admin yang login boleh membaca dan mengelola. Alamat wajib untuk metode
+kunjungan, dicek juga oleh database.
+
+**Prompt:** *(disusun dengan bantuan Claude)*
+
+```
+Konteks: Baca AGENTS.md, DESIGN.md, dan docs/PRD.md bagian US-K1 dan F.
+Tabel public.permintaan_servis sudah dibuat dengan
+docs/permintaan-servis.sql (baca file itu untuk kolom, aturan, dan RLS).
+Pengunjung hanya boleh INSERT dengan sumber 'website', status 'menunggu',
+dan tanpa catatan_admin; pengunjung tidak boleh SELECT.
+Periksa lib/supabase/server.js, lib/supabase/sesi.js, app/produk/[id]/page.jsx,
+components/Input.jsx, components/Tombol.jsx, dan pola form login/password.
+
+Tugas: kerjakan US-K1, formulir permintaan servis tanpa login.
+1. Buat halaman /ajukan (app/ajukan/page.jsx) dengan judul
+   "Ajukan Permintaan Servis". Daftar layanan untuk dropdown diambil di
+   server dari tabel produk memakai buatSupabaseServer() (hanya baca).
+   Jika ada query ?layanan=<id> yang valid, layanan itu terpilih otomatis.
+2. Isian form (label di atas kolom, tanda * untuk wajib):
+   - Nama* (2-100 karakter)
+   - Nomor WhatsApp* (contoh 0857xxxx)
+   - Layanan* (dropdown)
+   - Jenis barang* (contoh: AC 1 PK, kulkas 2 pintu)
+   - Merek/tipe (opsional)
+   - Keluhan* (5-1000 karakter, textarea)
+   - Metode pelayanan* (pilihan radio): Teknisi datang ke lokasi
+     (kunjungan) / Barang dibawa ke tempat servis (dibawa) /
+     Konsultasi dulu (konsultasi)
+   - Alamat (wajib jika memilih kunjungan, maks. 300 karakter)
+   - Tambahkan satu kolom jebakan tersembunyi bernama "website" untuk
+     menahan bot; jika terisi, anggap berhasil tetapi jangan simpan.
+3. Server Action kirimPermintaan di app/ajukan/actions.js:
+   - Validasi semua isian di server sesuai aturan di atas dan di SQL.
+   - Normalisasi nomor: buang spasi, tanda hubung, dan titik; awalan 08
+     atau 628 menjadi +628; hasil harus cocok ^\+62[0-9]{8,13}$.
+   - Simpan dengan buatSupabaseSesi() (kunci publishable, pengunjung
+     tanpa login), BUKAN buatSupabaseServer(). Kirim sumber 'website' dan
+     status 'menunggu'. Insert TANPA .select() karena pengunjung tidak
+     boleh membaca tabel.
+   - Gagal validasi: kembalikan pesan per kolom, isian lain tetap ada.
+   - Gagal simpan: pesan "Permintaan gagal dikirim. Coba lagi atau hubungi
+     kami lewat WhatsApp." dan isian tetap ada.
+   - Berhasil: tampilkan "Permintaan diterima. Pemilik Berkah Tehnik akan
+     menghubungi Anda lewat WhatsApp untuk konfirmasi jadwal." dan
+     kosongkan form.
+4. Tombol kirim menampilkan "Mengirim..." dan tidak bisa diklik dua kali.
+5. Di app/produk/[id]/page.jsx tambahkan tombol "Ajukan servis" (warna
+   utama) di samping tombol WhatsApp, menuju /ajukan?layanan=<id>.
+6. Di beranda (app/page.jsx) tambahkan tautan atau tombol "Ajukan servis"
+   di bagian atas dekat tagline.
+
+Batas: jangan mengubah tabel, RLS, docs/schema.sql, atau
+docs/permintaan-servis.sql, dan jangan menjalankan SQL. Jangan
+mengerjakan halaman admin permintaan (itu US-K2). Jangan memasang
+paket baru. Jangan menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah dan cara uji: kirim lengkap
+(muncul pesan berhasil dan baris baru ada di Table Editor), kosongkan
+nama, nomor tidak valid, pilih kunjungan tanpa alamat, dan buka dari
+detail layanan (layanan terpilih otomatis).
+```
+
+**Hasil:** Halaman /ajukan menampilkan formulir permintaan servis tanpa
+login. Tombol "Ajukan servis" di detail layanan membuka form dengan
+layanan terpilih otomatis, dan beranda punya tombol "Ajukan servis".
+Permintaan lengkap tersimpan di tabel permintaan_servis dengan status
+"menunggu" dan nomor berformat +628..., lalu muncul pesan bahwa pemilik
+akan menghubungi lewat WhatsApp. Pengujian lulus: nama kosong ditolak,
+nomor tidak valid ditolak, metode kunjungan tanpa alamat ditolak, dan
+isian lain tetap ada saat gagal. Diuji juga di jendela incognito.
+Baris data uji dihapus setelah pengujian.
+
+**Perbaikan:** Tidak ada.
