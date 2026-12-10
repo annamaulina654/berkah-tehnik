@@ -1,11 +1,16 @@
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import DaftarServiceWorker from "@/components/DaftarServiceWorker";
 import { toko } from "@/lib/toko";
 
 export const metadata = {
   title: toko.nama,
   description: toko.tagline,
+};
+
+export const viewport = {
+  themeColor: "#0b2e59",
 };
 
 export default function RootLayout({ children }) {
@@ -23,6 +28,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4">{children}</main>
         <Footer />
+        <DaftarServiceWorker />
       </body>
     </html>
   );
