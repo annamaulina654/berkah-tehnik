@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import NavAdmin from "@/components/NavAdmin";
 import FormProduk from "@/components/FormProduk";
+import FormFotoLayanan from "@/components/FormFotoLayanan";
 import { ubahLayanan } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { idValid } from "@/lib/permintaan";
@@ -36,7 +37,16 @@ export default async function HalamanUbahLayanan({ params }) {
     <div className="flex flex-col gap-6 py-8">
       <NavAdmin />
       <h1 className="text-2xl font-extrabold">Ubah layanan</h1>
-      <FormProduk layanan={layanan} aksi={ubahLayanan} labelTombol="Simpan perubahan" />
+      {/* key = foto_url: setelah foto baru diunggah, form data dimuat ulang dengan foto itu terpilih. */}
+      <FormProduk
+        key={layanan.foto_url ?? "tanpa-foto"}
+        layanan={layanan}
+        aksi={ubahLayanan}
+        labelTombol="Simpan perubahan"
+      />
+      <div className="border-t border-garis pt-6">
+        <FormFotoLayanan layanan={layanan} />
+      </div>
     </div>
   );
 }

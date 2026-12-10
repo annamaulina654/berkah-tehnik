@@ -29,6 +29,15 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
     foto_url: layanan?.foto_url ?? "/layanan/lainnya.svg",
   };
   const error = state?.error ?? {};
+  // Foto unggahan (bukan ikon bawaan) ditampilkan sebagai pilihan sendiri,
+  // supaya tidak tertimpa ikon saat admin menyimpan data lain.
+  const fotoUnggahan =
+    layanan?.foto_url && !IKON_LAYANAN.some((ikon) => ikon.nilai === layanan.foto_url)
+      ? layanan.foto_url
+      : null;
+  const pilihanFoto = fotoUnggahan
+    ? [{ nilai: fotoUnggahan, label: "Foto yang diunggah" }, ...IKON_LAYANAN]
+    : IKON_LAYANAN;
 
   const tandai = (nama) =>
     error[nama] ? { "aria-invalid": true, "aria-describedby": `error-${nama}` } : {};
@@ -96,14 +105,20 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
       <PesanKolom id="error-deskripsi" pesan={error.deskripsi} />
 
       <fieldset className="flex flex-col gap-2" {...tandai("foto_url")}>
-        <legend className="mb-1.5 text-sm font-semibold">Ikon layanan *</legend>
+        <legend className="mb-1.5 text-sm font-semibold">
+          {fotoUnggahan ? "Foto atau ikon layanan *" : "Ikon layanan *"}
+        </legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {IKON_LAYANAN.map((ikon) => (
+          {pilihanFoto.map((ikon) => (
             <label
               key={ikon.nilai}
               className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-garis p-2 text-sm has-[:checked]:border-utama has-[:checked]:text-utama"
             >
-              <img src={ikon.nilai} alt="" className="h-12 w-12 object-contain" />
+              <img
+                src={ikon.nilai}
+                alt=""
+                className={`h-12 w-12 ${ikon.nilai === fotoUnggahan ? "rounded object-cover" : "object-contain"}`}
+              />
               <span className="flex items-center gap-1.5">
                 <input
                   type="radio"
