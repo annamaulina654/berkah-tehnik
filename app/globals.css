@@ -16,18 +16,91 @@
   --color-utama: #0b2e59;
   --color-utama-gelap: #071f3d;
 
+  /* Aksen turquoise: hanya untuk hiasan (garis, ikon, latar lembut), bukan teks. */
+  --color-aksen: #14b8c4;
+  --color-aksen-lembut: #e6f7f8;
+
   --color-harga: #0e6f78;
   --color-harga-latar: #d9f4f5;
 
   --color-bahaya: #b42318;
+
+  /* Animasi. Dipakai sebagai kelas: animate-muncul, animate-putar-pelan, animate-hembus. */
+  --animate-muncul: muncul 500ms ease-out both;
+  --animate-putar-pelan: putar-pelan 6s linear infinite;
+  --animate-hembus: hembus 3s ease-in-out infinite;
+
+  @keyframes muncul {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes putar-pelan {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes hembus {
+    0%,
+    100% {
+      transform: translateX(0);
+      opacity: 0.6;
+    }
+    50% {
+      transform: translateX(8px);
+      opacity: 1;
+    }
+  }
 }
 
 html {
   color: var(--color-teks);
   background: var(--color-latar);
+  /* Supaya tautan ke bagian halaman (#...) tidak tertutup header yang sticky. */
+  scroll-padding-top: 5rem;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-utama);
   outline-offset: 2px;
+}
+
+/*
+  Muncul saat di-scroll (dipasang oleh komponen MunculSaatScroll).
+  Elemen hanya disembunyikan jika JavaScript aktif, supaya konten tetap
+  terlihat di browser tanpa JavaScript.
+*/
+@media (scripting: enabled) {
+  .muncul-saat-scroll:not([data-terlihat="true"]) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.muncul-saat-scroll[data-terlihat="true"] {
+  animation: var(--animate-muncul);
+}
+
+/* Pengguna yang meminta gerakan dikurangi: semua animasi dan transisi mati, konten tetap tampil. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .muncul-saat-scroll,
+  .muncul-saat-scroll:not([data-terlihat="true"]) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

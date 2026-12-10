@@ -51,40 +51,86 @@ export default async function HalamanDetailProduk({ params }) {
   }
 
   return (
-    <article className="grid gap-8 py-8 md:grid-cols-2 md:py-12">
-      <img
-        src={produk.foto_url}
-        alt={produk.nama}
-        className="aspect-square w-full rounded-2xl border border-garis bg-permukaan object-cover"
-      />
-      <div className="flex flex-col gap-4">
-        <TautanKembali />
-        <p className="text-sm text-teks-lembut">{produk.kategori}</p>
-        <h1 className="text-3xl font-extrabold leading-tight tracking-tight">{produk.nama}</h1>
-        <LabelHarga harga={produk.harga} ukuran="besar" />
-        <p className="max-w-prose leading-relaxed text-teks-lembut">{produk.deskripsi}</p>
-        <ul className="flex max-w-prose list-disc flex-col gap-1 pl-5 text-sm text-teks">
-          <li>Garansi sesuai jenis kerusakan</li>
-          <li>
-            Metode: teknisi datang ke lokasi, barang dibawa ke tempat servis, atau konsultasi dulu
-            sesuai kesepakatan
-          </li>
-        </ul>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <TombolWhatsApp produk={produk} />
-          <Tombol href={`/ajukan?layanan=${produk.id}`}>
-            Ajukan servis
-          </Tombol>
+    <article className="flex flex-col gap-6 py-8 md:py-12">
+      <TautanKembali />
+      <div className="grid gap-8 md:grid-cols-2 md:items-start">
+        <img
+          src={produk.foto_url}
+          alt={produk.nama}
+          className="aspect-square w-full rounded-[20px] border border-garis bg-permukaan object-cover shadow-sm"
+        />
+        <div className="flex flex-col gap-4">
+          <p className="self-start rounded-full bg-aksen-lembut px-3 py-1 text-xs font-semibold text-utama">
+            {produk.kategori}
+          </p>
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-utama sm:text-4xl">
+            {produk.nama}
+          </h1>
+          <LabelHarga harga={produk.harga} ukuran="besar" />
+          <p className="max-w-prose leading-relaxed text-teks">{produk.deskripsi}</p>
+
+          <ul className="flex flex-col gap-3">
+            {infoLayanan.map((info) => (
+              <li
+                key={info.judul}
+                className="flex gap-3 rounded-2xl border border-aksen-lembut bg-aksen-lembut/50 p-4"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-latar text-utama shadow-sm"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5"
+                  >
+                    {info.ikon}
+                  </svg>
+                </span>
+                <div className="text-sm">
+                  <p className="font-bold text-utama">{info.judul}</p>
+                  <p className="mt-0.5 leading-relaxed text-teks">{info.teks}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {/* Di HP tombol aksi menempel di bawah layar selama kolom info terlihat. */}
+          <div className="sticky bottom-0 z-30 -mx-4 mt-2 flex flex-col gap-2 border-t border-garis bg-latar/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] supports-[backdrop-filter]:bg-latar/85 supports-[backdrop-filter]:backdrop-blur-md sm:flex-row sm:flex-wrap md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+            <TombolWhatsApp produk={produk} />
+            <Tombol href={`/ajukan?layanan=${produk.id}`} className="px-5 text-base">
+              Ajukan servis
+            </Tombol>
+          </div>
         </div>
       </div>
     </article>
   );
 }
 
+const infoLayanan = [
+  {
+    judul: "Garansi",
+    teks: "Garansi sesuai jenis kerusakan.",
+    ikon: <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Zm-3.5 9 2.5 2.5 4.5-4.5" />,
+  },
+  {
+    judul: "Metode pelayanan",
+    teks: "Teknisi datang ke lokasi, barang dibawa ke tempat servis, atau konsultasi dulu sesuai kesepakatan.",
+    ikon: (
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+    ),
+  },
+];
+
 function TautanKembali() {
   return (
-    <Link href="/" className="self-start text-sm text-teks-lembut underline underline-offset-4 hover:text-utama">
-      Kembali ke daftar layanan
+    <Link href="/" className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-teks-lembut underline-offset-4 hover:text-utama hover:underline">
+      <span aria-hidden="true">←</span> Kembali ke daftar layanan
     </Link>
   );
 }

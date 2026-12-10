@@ -1,13 +1,27 @@
 import Link from "next/link";
 
 const gaya = {
-  utama: "bg-utama text-white hover:bg-utama-gelap",
-  garis: "border border-garis bg-latar text-teks hover:border-utama hover:text-utama",
-  bahaya: "border border-garis bg-latar text-bahaya hover:border-bahaya",
+  utama: "bg-utama text-white shadow-sm hover:bg-utama-gelap hover:shadow-md",
+  garis:
+    "border border-garis bg-latar text-teks hover:border-utama hover:text-utama hover:shadow-sm",
+  bahaya: "border border-garis bg-latar text-bahaya hover:border-bahaya hover:shadow-sm",
 };
 
-export default function Tombol({ href, varian = "utama", className = "", children, ...props }) {
-  const kelas = `inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${gaya[varian]} ${className}`;
+const ukuranTombol = {
+  normal: "px-4 py-2.5",
+  kecil: "px-3 py-2",
+};
+
+export default function Tombol({
+  href,
+  varian = "utama",
+  ukuran = "normal",
+  className = "",
+  children,
+  ...props
+}) {
+  // min-h-11 = 44px, ukuran sentuh minimal di HP.
+  const kelas = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-[color,background-color,border-color,box-shadow] duration-200 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-utama ${ukuranTombol[ukuran]} ${gaya[varian]} ${className}`;
 
   if (href) {
     return (
