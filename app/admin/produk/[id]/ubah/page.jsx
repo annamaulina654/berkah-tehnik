@@ -1,4 +1,7 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import TeksPromo from "@/components/TeksPromo";
+import { buatTeksPromo, alamatSitusDariHeader } from "@/lib/promo";
 import NavAdmin from "@/components/NavAdmin";
 import FormProduk from "@/components/FormProduk";
 import FormFotoLayanan from "@/components/FormFotoLayanan";
@@ -33,6 +36,11 @@ export default async function HalamanUbahLayanan({ params }) {
   }
   if (!layanan) notFound();
 
+  // Teks promo hanya dibuat dari deskripsi yang sudah tersimpan.
+  const teksPromo = layanan.deskripsi?.trim()
+    ? buatTeksPromo(layanan, alamatSitusDariHeader(await headers()))
+    : "";
+
   return (
     <div className="flex flex-col gap-6 py-8">
       <NavAdmin />
@@ -46,6 +54,10 @@ export default async function HalamanUbahLayanan({ params }) {
       />
       <div className="border-t border-garis pt-6">
         <FormFotoLayanan layanan={layanan} />
+      </div>
+      {/* key = teks: setelah deskripsi disimpan, kotak promo diisi ulang dari data terbaru. */}
+      <div className="border-t border-garis pt-6">
+        <TeksPromo key={teksPromo} teksAwal={teksPromo} />
       </div>
     </div>
   );
