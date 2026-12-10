@@ -45,16 +45,28 @@ export default function FormPermintaan({
     // key berganti setiap kiriman: form dimuat ulang dengan isian dari state
     // (tetap terisi jika gagal, kosong jika berhasil).
     <form key={state?.versi ?? "awal"} action={kirim} className="flex max-w-xl flex-col gap-4" noValidate>
-      {state?.pesan && (
-        <p
-          role={state.berhasil ? "status" : "alert"}
-          className={`rounded-lg border px-4 py-3 text-sm font-semibold ${
-            state.berhasil ? "border-green-700 text-green-700" : "border-bahaya text-bahaya"
-          }`}
-        >
-          {state.pesan}
-        </p>
-      )}
+      {state?.pesan &&
+        (state.berhasil ? (
+          // Form dimuat ulang (key berganti), jadi animasi muncul diputar ulang setiap kiriman berhasil.
+          <div
+            role="status"
+            className="flex animate-muncul items-start gap-3 rounded-2xl border border-green-700/30 bg-green-50 px-4 py-4 text-green-800"
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-700 text-white"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                <path d="m5 10.5 3.2 3L15 6.5" />
+              </svg>
+            </span>
+            <p className="pt-1 text-sm font-semibold">{state.pesan}</p>
+          </div>
+        ) : (
+          <p role="alert" className="rounded-lg border border-bahaya px-4 py-3 text-sm font-semibold text-bahaya">
+            {state.pesan}
+          </p>
+        ))}
 
       {pilihanSumber && (
         <>
@@ -131,18 +143,23 @@ export default function FormPermintaan({
 
       <fieldset className="flex flex-col gap-2" {...tandai("metode")}>
         <legend className="mb-1.5 text-sm font-semibold">Metode pelayanan *</legend>
-        {PILIHAN_METODE.map((metode) => (
-          <label key={metode.nilai} className="flex items-center gap-2 text-base">
-            <input
-              type="radio"
-              name="metode"
-              value={metode.nilai}
-              defaultChecked={nilai.metode === metode.nilai}
-              className="h-4 w-4 accent-utama"
-            />
-            {metode.label}
-          </label>
-        ))}
+        <div className="grid gap-2 sm:grid-cols-3">
+          {PILIHAN_METODE.map((metode) => (
+            <label
+              key={metode.nilai}
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-garis bg-latar px-3 py-3 text-sm font-semibold text-teks transition-[border-color,background-color,box-shadow] duration-200 ease-out hover:border-utama/50 has-checked:border-utama has-checked:bg-aksen-lembut has-checked:text-utama has-checked:shadow-[inset_0_0_0_1px_var(--color-utama)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-utama"
+            >
+              <input
+                type="radio"
+                name="metode"
+                value={metode.nilai}
+                defaultChecked={nilai.metode === metode.nilai}
+                className="h-5 w-5 shrink-0 accent-utama focus-visible:outline-none"
+              />
+              {metode.label}
+            </label>
+          ))}
+        </div>
       </fieldset>
       <PesanKolom id="error-metode" pesan={error.metode} />
 
