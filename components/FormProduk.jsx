@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import Input from "@/components/Input";
 import Tombol from "@/components/Tombol";
+import { buatDrafDeskripsi } from "@/app/admin/ai-actions";
 import { IKON_LAYANAN, KATEGORI_LAYANAN } from "@/lib/layanan";
 
 const kelasIsian =
@@ -42,9 +43,45 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
   const tandai = (nama) =>
     error[nama] ? { "aria-invalid": true, "aria-describedby": `error-${nama}` } : {};
 
+  // US-14: draf deskripsi AI. Gemini dipanggil di server lewat `buatDrafDeskripsi`;
+  // hasilnya hanya mengisi kolom deskripsi dan baru tersimpan saat form disimpan.
+  const formRef = useRef(null);
+  const deskripsiRef = useRef(null);
+  const [infoAi, setInfoAi] = useState(null);
+  const [sedangBuatDraf, mulaiBuatDraf] = useTransition();
+
+  function buatDraf() {
+    const isian = formRef.current.elements;
+    const data = new FormData();
+    data.set("nama", isian.nama.value);
+    data.set("kategori", isian.kategori.value);
+
+    setInfoAi(null);
+    mulaiBuatDraf(async () => {
+      try {
+        const hasil = await buatDrafDeskripsi(data);
+        if (hasil.draf) {
+          deskripsiRef.current.value = hasil.draf;
+          deskripsiRef.current.focus();
+          setInfoAi({ berhasil: true, pesan: "Periksa draf AI sebelum disimpan." });
+        } else {
+          setInfoAi({ berhasil: false, pesan: hasil.pesan });
+        }
+      } catch {
+        setInfoAi({ berhasil: false, pesan: "Draf gagal dibuat. Coba lagi atau tulis deskripsi secara manual." });
+      }
+    });
+  }
+
   return (
     // key berganti setiap kiriman: form dimuat ulang dengan isian dari state (tetap terisi jika gagal).
-    <form key={state?.versi ?? "awal"} action={kirim} className="flex max-w-xl flex-col gap-4" noValidate>
+    <form
+      ref={formRef}
+      key={state?.versi ?? "awal"}
+      action={kirim}
+      className="flex max-w-xl flex-col gap-4"
+      noValidate
+    >
       {state?.pesan && (
         <p role="alert" className="rounded-lg border border-bahaya px-4 py-3 text-sm font-semibold text-bahaya">
           {state.pesan}
@@ -100,9 +137,29 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
         textarea
         maxLength={1000}
         defaultValue={nilai.deskripsi}
+        ref={deskripsiRef}
         {...tandai("deskripsi")}
       />
       <PesanKolom id="error-deskripsi" pesan={error.deskripsi} />
+      <div className="-mt-2 flex flex-col items-start gap-2">
+        <Tombol
+          type="button"
+          varian="garis"
+          onClick={buatDraf}
+          disabled={sedangBuatDraf}
+          className="disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          {sedangBuatDraf ? "Membuat draf..." : "Buat draf deskripsi dengan AI"}
+        </Tombol>
+        {infoAi && (
+          <p
+            role={infoAi.berhasil ? "status" : "alert"}
+            className={`text-sm ${infoAi.berhasil ? "font-semibold text-teks" : "text-bahaya"}`}
+          >
+            {infoAi.pesan}
+          </p>
+        )}
+      </div>
 
       <fieldset className="flex flex-col gap-2" {...tandai("foto_url")}>
         <legend className="mb-1.5 text-sm font-semibold">
