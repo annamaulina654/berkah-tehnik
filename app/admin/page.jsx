@@ -1,28 +1,50 @@
 import NavAdmin from "@/components/NavAdmin";
 import TabelProduk from "@/components/TabelProduk";
 import Tombol from "@/components/Tombol";
-import CatatanBelumAktif from "@/components/CatatanBelumAktif";
-import { produkContoh } from "@/lib/data-contoh";
 import { requireAdmin } from "@/lib/supabase/admin";
 
-export default async function HalamanAdmin() {
-  await requireAdmin();
+async function ambilDaftarLayanan(supabase) {
+  try {
+    const { data, error } = await supabase
+      .from("produk")
+      .select("id, nama, harga, foto_url, kategori")
+      .order("nama", { ascending: true });
 
-  // US-07 (bonus): daftar produk masih memakai data contoh, belum dari database.
-  const daftarProduk = produkContoh;
+    if (error) {
+      console.error("Gagal memuat layanan admin:", error.message);
+      return { daftar: [], gagal: true };
+    }
+    return { daftar: data ?? [], gagal: false };
+  } catch (err) {
+    console.error("Gagal memuat layanan admin:", err.message);
+    return { daftar: [], gagal: true };
+  }
+}
+
+export default async function HalamanAdmin() {
+  // Koneksi sesi admin (bukan secret key), jadi RLS tetap berlaku.
+  const { supabase } = await requireAdmin();
+  const { daftar: daftarLayanan, gagal } = await ambilDaftarLayanan(supabase);
 
   return (
     <div className="flex flex-col gap-6 py-8">
       <NavAdmin />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">Produk</h1>
-        {/* US-08 (bonus): tambah produk */}
-        <Tombol href="/admin/produk/baru">Tambah produk</Tombol>
+        <h1 className="text-2xl font-extrabold">Layanan</h1>
+        {/* US-08 (bonus): tambah layanan */}
+        <Tombol href="/admin/produk/baru">Tambah layanan</Tombol>
       </div>
-      <CatatanBelumAktif>
-        Halaman admin masih memakai data contoh: lihat US-07.
-      </CatatanBelumAktif>
-      <TabelProduk daftarProduk={daftarProduk} />
+      {gagal ? (
+        <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
+          Daftar layanan gagal dimuat. Coba muat ulang halaman.
+        </p>
+      ) : daftarLayanan.length === 0 ? (
+        <p className="rounded-2xl border border-garis px-4 py-6 text-teks-lembut">
+          Belum ada layanan. Tambahkan layanan pertama lewat tombol &quot;Tambah layanan&quot;.
+        </p>
+      ) : (
+        <TabelProduk daftarProduk={daftarLayanan} />
+      )}
     </div>
   );
 }

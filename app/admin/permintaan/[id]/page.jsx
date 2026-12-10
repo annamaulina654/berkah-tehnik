@@ -36,7 +36,7 @@ export default async function HalamanDetailPermintaan({ params }) {
     ["Masuk", formatTanggal(permintaan.created_at)],
     ["Terakhir diubah", formatTanggal(permintaan.updated_at)],
     ["Nomor WhatsApp", permintaan.telepon],
-    ["Layanan", permintaan.produk?.nama ?? "Layanan dihapus"],
+    ["Layanan", permintaan.produk?.nama ?? "(layanan sudah dihapus)"],
     ["Jenis barang", permintaan.jenis_barang],
     ["Merek/tipe", permintaan.merek || "-"],
     ["Keluhan", permintaan.keluhan],

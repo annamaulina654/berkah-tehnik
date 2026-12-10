@@ -505,3 +505,54 @@ filter status bekerja, form /ajukan tetap berfungsi, dan
 Data uji dihapus setelah pengujian.
 
 **Perbaikan:** Tidak ada.
+
+## US-07 Daftar layanan admin dan US-10 Hapus layanan (bonus)
+
+**Prompt:** *(disusun dengan bantuan Claude)*
+
+```
+Konteks: Baca AGENTS.md, docs/user-stories.md bagian US-07 dan US-10,
+dan docs/rancangan-teknis.md. Periksa app/admin/page.jsx,
+components/TabelProduk.jsx, components/LabelHarga.jsx, lib/supabase/admin.js,
+dan app/admin/actions.js. Tabel produk berisi layanan Berkah Tehnik.
+
+Tugas:
+1. US-07: app/admin/page.jsx mengambil daftar dari tabel produk memakai
+   koneksi dari requireAdmin() (sesi admin, bukan secret key), urut
+   berdasarkan nama. Jangan memakai lib/data-contoh.js lagi. Judul halaman
+   "Layanan", tombol "Tambah layanan". Tampilkan pesan jika kosong atau
+   gagal dimuat. Kolom harga memakai LabelHarga yang sudah ada.
+2. US-10: tombol "Hapus" di TabelProduk memanggil Server Action
+   hapusLayanan di app/admin/actions.js.
+   - Sebelum menghapus, tampilkan konfirmasi di browser:
+     "Hapus layanan <nama>? Permintaan lama tetap tersimpan, tetapi
+     tidak lagi terhubung ke layanan ini."
+   - Server Action memanggil requireAdmin() di awal, memvalidasi id,
+     menghapus baris, lalu revalidatePath untuk /admin dan /.
+   - Tampilkan pesan jika gagal.
+3. Ganti semua teks "produk" di halaman admin dan TabelProduk menjadi
+   "layanan". Hapus CatatanBelumAktif dari app/admin/page.jsx.
+4. Di halaman detail permintaan admin, jika layanan_id kosong karena
+   layanannya sudah dihapus, tampilkan "(layanan sudah dihapus)".
+
+Batas: jangan mengerjakan form tambah dan ubah (US-08, US-09). Jangan
+mengubah tabel, RLS, atau file SQL. Jangan memasang paket baru. Jangan
+menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah. Cara uji: /admin menampilkan
+9 layanan dari database; hapus satu layanan uji (konfirmasi muncul, baris
+hilang dari /admin, dari beranda, dan dari Table Editor); batalkan
+konfirmasi tidak menghapus apa pun.
+```
+
+**Hasil:** /admin menampilkan daftar layanan dari tabel produk lewat sesi
+admin (requireAdmin), bukan data contoh. Judul dan tombol memakai kata
+"layanan". Tombol Hapus meminta konfirmasi di browser; jika disetujui,
+Server Action hapusLayanan (dengan requireAdmin) menghapus baris dan
+daftar di /admin serta beranda ikut diperbarui. Detail permintaan yang
+layanannya sudah dihapus menampilkan "(layanan sudah dihapus)".
+Pengujian memakai baris uji "Uji Hapus": konfirmasi muncul, menekan Batal
+tidak menghapus, menekan OK menghapus baris dari /admin, beranda, dan
+Table Editor.
+
+**Perbaikan:** Tidak ada.

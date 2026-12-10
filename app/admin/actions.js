@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { buatSupabaseSesi } from "@/lib/supabase/sesi";
 import { requireAdmin } from "@/lib/supabase/admin";
+import { idValid } from "@/lib/permintaan";
 
 const PESAN_LOGIN_GAGAL = "Email atau password salah.";
 
@@ -78,4 +80,32 @@ export async function gantiPassword(stateSebelumnya, formData) {
   }
 
   return { berhasil: true, pesan: "Password berhasil diganti." };
+}
+
+export async function hapusLayanan(stateSebelumnya, formData) {
+  // Cek login di server sebelum apa pun; tidak login -> redirect ke /admin/login.
+  const { supabase } = await requireAdmin();
+
+  const id = String(formData.get("id") ?? "").trim();
+  if (!idValid(id)) {
+    return { berhasil: false, pesan: "Layanan tidak ditemukan." };
+  }
+
+  try {
+    // Permintaan servis yang memakai layanan ini tetap tersimpan;
+    // kolom layanan_id-nya menjadi kosong (on delete set null).
+    const { data, error } = await supabase.from("produk").delete().eq("id", id).select("id");
+
+    if (error) throw new Error(error.code ?? error.message);
+    if (!data || data.length === 0) {
+      return { berhasil: false, pesan: "Layanan tidak ditemukan atau sudah dihapus." };
+    }
+  } catch (err) {
+    console.error("Layanan gagal dihapus:", err.message);
+    return { berhasil: false, pesan: "Layanan gagal dihapus. Coba lagi." };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+  return { berhasil: true, pesan: "" };
 }
