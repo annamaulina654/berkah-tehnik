@@ -12,6 +12,8 @@ function buatInstruksi(nama, kategori) {
     `Tulis deskripsi 2-3 kalimat dalam bahasa Indonesia yang sopan dan sederhana untuk layanan "${nama}" kategori "${kategori}" dari Berkah Tehnik, jasa pasang AC dan servis elektronik rumah tangga di Bangkalan dan Surabaya.`,
     "HANYA pakai fakta di atas.",
     "Jangan menyebut harga, diskon, lama pengerjaan, garansi dengan angka, sertifikat, atau janji lain.",
+    `Jangan menulis nama kategori secara harfiah (misalnya "kategori ${kategori.toLowerCase()}"); kategori hanya sebagai konteks.`,
+    'Jangan memakai klaim seperti "berpengalaman", "profesional", atau "terpercaya".',
     "Boleh menyebut bahwa teknisi datang ke lokasi atau barang dibawa ke tempat servis sesuai kesepakatan.",
     `Maksimal ${PANJANG_MAKS} karakter, tanpa emoji, tanpa format markdown, langsung isi deskripsinya saja.`,
   ].join(" ");
@@ -53,7 +55,7 @@ export async function buatDrafDeskripsi(formData) {
   if (!kunci) {
     return { pesan: "Fitur AI belum diatur. Tulis deskripsi secara manual." };
   }
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   const pengendali = new AbortController();
   const timer = setTimeout(() => pengendali.abort(), BATAS_WAKTU_MS);
@@ -66,7 +68,6 @@ export async function buatDrafDeskripsi(formData) {
         headers: { "Content-Type": "application/json", "x-goog-api-key": kunci },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: buatInstruksi(nama, kategori) }] }],
-          generationConfig: { temperature: 0.4 },
         }),
         signal: pengendali.signal,
         cache: "no-store",
