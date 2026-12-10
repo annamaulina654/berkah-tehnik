@@ -23,10 +23,17 @@ function PesanKolom({ id, pesan }) {
   );
 }
 
-// Form permintaan servis. Hanya mengirim data ke Server Action `kirimPermintaan`;
+// Form permintaan servis. Hanya mengirim data ke Server Action (default `kirimPermintaan`);
 // Supabase dipanggil di server, bukan di sini.
-export default function FormPermintaan({ daftarLayanan, layananTerpilih }) {
-  const [state, kirim, sedangProses] = useActionState(kirimPermintaan, null);
+// Dipakai ulang admin untuk mencatat permintaan manual: isi `aksi` dan `pilihanSumber`.
+export default function FormPermintaan({
+  daftarLayanan,
+  layananTerpilih,
+  aksi = kirimPermintaan,
+  pilihanSumber,
+  labelTombol = "Kirim permintaan",
+}) {
+  const [state, kirim, sedangProses] = useActionState(aksi, null);
   const nilai = state?.nilai ?? { layanan_id: layananTerpilih };
   const error = state?.error ?? {};
 
@@ -47,6 +54,25 @@ export default function FormPermintaan({ daftarLayanan, layananTerpilih }) {
         >
           {state.pesan}
         </p>
+      )}
+
+      {pilihanSumber && (
+        <>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            Sumber *
+            <select name="sumber" defaultValue={nilai.sumber ?? ""} className={kelasIsian} {...tandai("sumber")}>
+              <option value="" disabled>
+                Pilih sumber
+              </option>
+              {Object.entries(pilihanSumber).map(([kode, label]) => (
+                <option key={kode} value={kode}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <PesanKolom id="error-sumber" pesan={error.sumber} />
+        </>
       )}
 
       <Input label="Nama *" name="nama" autoComplete="name" maxLength={100} defaultValue={nilai.nama} {...tandai("nama")} />
@@ -131,20 +157,22 @@ export default function FormPermintaan({ daftarLayanan, layananTerpilih }) {
       />
       <PesanKolom id="error-alamat" pesan={error.alamat} />
 
-      {/* Kolom jebakan bot: tersembunyi dari pengunjung dan pembaca layar. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>
-          Website
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
+      {/* Kolom jebakan bot: tersembunyi dari pengunjung dan pembaca layar. Tidak perlu di form admin. */}
+      {!pilihanSumber && (
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label>
+            Website
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+      )}
 
       <Tombol
         type="submit"
         disabled={sedangProses}
         className="self-start disabled:cursor-not-allowed disabled:opacity-70"
       >
-        {sedangProses ? "Mengirim..." : "Kirim permintaan"}
+        {sedangProses ? "Mengirim..." : labelTombol}
       </Tombol>
     </form>
   );

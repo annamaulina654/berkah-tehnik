@@ -422,3 +422,86 @@ isian lain tetap ada saat gagal. Diuji juga di jendela incognito.
 Baris data uji dihapus setelah pengujian.
 
 **Perbaikan:** Tidak ada.
+
+## US-K2 Kelola permintaan servis (khusus klien)
+
+**Prompt:** *(disusun dengan bantuan Claude)*
+
+```
+Konteks: Baca AGENTS.md, DESIGN.md, docs/PRD.md bagian US-K2, dan
+docs/permintaan-servis.sql (kolom, nilai status/metode/sumber, dan RLS:
+hanya admin login yang boleh membaca dan mengubah). Periksa
+app/ajukan/actions.js (validasi dan normalkanNomor), lib/supabase/sesi.js,
+lib/supabase/admin.js (requireAdmin), components/NavAdmin.jsx, dan pola
+form yang sudah ada (useActionState, tombol "Memproses...").
+
+Tugas: kerjakan US-K2, pengelolaan permintaan servis oleh admin.
+1. Pindahkan normalkanNomor dan validasi isian permintaan dari
+   app/ajukan/actions.js ke lib/permintaan.js agar bisa dipakai ulang.
+   Simpan juga di sana daftar label:
+   - status: menunggu="Menunggu Konfirmasi", dikonfirmasi="Dikonfirmasi",
+     dijadwalkan="Dijadwalkan", dikerjakan="Dalam Pengerjaan",
+     selesai="Selesai", dibatalkan="Dibatalkan"
+   - metode: kunjungan="Teknisi datang", dibawa="Dibawa ke tempat servis",
+     konsultasi="Konsultasi dulu"
+   - sumber: website="Website", whatsapp="WhatsApp", telepon="Telepon",
+     datang_langsung="Datang langsung"
+   Perilaku form /ajukan tidak boleh berubah.
+2. Semua akses tabel permintaan_servis di halaman admin memakai koneksi
+   dari requireAdmin() (sesi admin), BUKAN buatSupabaseServer().
+   Setiap halaman dan Server Action admin memanggil requireAdmin() di awal.
+3. Halaman /admin/permintaan: daftar permintaan terbaru di atas, berisi
+   tanggal masuk, nama, nomor, nama layanan (gabung dengan tabel produk),
+   metode, sumber, dan label status berwarna (menunggu kuning,
+   dikonfirmasi biru, dijadwalkan turquoise, dikerjakan ungu, selesai
+   hijau, dibatalkan abu-abu). Filter status lewat ?status=. Tampilkan
+   pesan jika kosong atau gagal dimuat. Di HP tampil sebagai kartu, bukan
+   tabel yang terpotong.
+4. Halaman /admin/permintaan/[id]: semua isian permintaan, tombol
+   "Chat pelanggan" ke https://wa.me/<nomor tanpa tanda +> di tab baru,
+   dan form untuk mengubah status, metode, alamat, dan catatan admin
+   (misalnya jadwal yang disepakati). Server Action ubahPermintaan
+   memvalidasi nilai status dan metode, alamat wajib jika metode
+   kunjungan, catatan maks. 1000 karakter. Tampilkan pesan berhasil atau
+   gagal. Id tidak ada -> notFound().
+5. Halaman /admin/permintaan/baru: admin mencatat permintaan dari luar
+   website. Isian sama dengan form /ajukan ditambah pilihan sumber
+   (WhatsApp, Telepon, Datang langsung). Status awal "menunggu".
+   Server Action tambahPermintaanManual memakai validasi dari
+   lib/permintaan.js. Berhasil -> redirect ke detail permintaan baru.
+6. NavAdmin: tambahkan menu "Permintaan" paling kiri menuju
+   /admin/permintaan. Di halaman daftar ada tombol "Catat permintaan".
+7. Setelah tambah atau ubah, panggil revalidatePath untuk daftar dan detail.
+
+Batas: jangan mengubah tabel, RLS, atau file SQL, dan jangan menjalankan
+SQL. Jangan menghapus permintaan (pembatalan memakai status Dibatalkan).
+Jangan mengubah halaman pengunjung selain merapikan import akibat langkah 1.
+Jangan memasang paket baru. Jangan menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah dan cara uji: daftar tampil dan
+filter status bekerja, ubah status dan catatan tersimpan setelah refresh,
+metode kunjungan tanpa alamat ditolak, tombol Chat pelanggan membuka
+WhatsApp yang benar, catat permintaan manual sumber Telepon muncul di
+daftar, /ajukan masih berfungsi, dan semua halaman /admin/permintaan
+dialihkan ke login di jendela incognito.
+```
+
+**Hasil:** Menu "Permintaan" ditambahkan di navigasi admin.
+/admin/permintaan menampilkan daftar permintaan terbaru di atas dengan
+label status berwarna, filter status, dan tampilan kartu di HP.
+/admin/permintaan/[id] menampilkan detail lengkap, tombol "Chat pelanggan"
+ke WhatsApp pelanggan, dan form untuk mengubah status, metode, alamat,
+dan catatan admin. /admin/permintaan/baru dipakai untuk mencatat
+permintaan dari WhatsApp, telepon, atau datang langsung. Validasi dan
+normalisasi nomor dipindahkan ke lib/permintaan.js dan dipakai bersama
+oleh form pengunjung dan admin. Semua akses memakai sesi admin
+(requireAdmin), sehingga RLS tetap berlaku.
+
+Pengujian lulus: ubah status dan catatan tersimpan setelah refresh,
+metode kunjungan tanpa alamat ditolak, Chat pelanggan membuka WhatsApp
+ke nomor yang benar, permintaan manual sumber Telepon muncul di daftar,
+filter status bekerja, form /ajukan tetap berfungsi, dan
+/admin/permintaan dialihkan ke login di jendela incognito.
+Data uji dihapus setelah pengujian.
+
+**Perbaikan:** Tidak ada.
