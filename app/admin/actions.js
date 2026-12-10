@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { buatSupabaseSesi } from "@/lib/supabase/sesi";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { idValid } from "@/lib/permintaan";
+import { bacaIsianLayanan, validasiIsianLayanan } from "@/lib/layanan";
 
 const PESAN_LOGIN_GAGAL = "Email atau password salah.";
 
@@ -80,6 +81,73 @@ export async function gantiPassword(stateSebelumnya, formData) {
   }
 
   return { berhasil: true, pesan: "Password berhasil diganti." };
+}
+
+const PESAN_PERIKSA = "Periksa lagi isian yang ditandai.";
+
+export async function tambahLayanan(stateSebelumnya, formData) {
+  // Cek login di server sebelum apa pun; tidak login -> redirect ke /admin/login.
+  const { supabase } = await requireAdmin();
+
+  const nilai = bacaIsianLayanan(formData);
+  const versi = Date.now();
+
+  const { error, baris } = validasiIsianLayanan(nilai);
+  if (Object.keys(error).length > 0) {
+    return { versi, pesan: PESAN_PERIKSA, error, nilai };
+  }
+
+  try {
+    const { error: errorSimpan } = await supabase.from("produk").insert(baris);
+    if (errorSimpan) throw new Error(errorSimpan.code ?? errorSimpan.message);
+  } catch (err) {
+    console.error("Layanan gagal ditambah:", err.message);
+    return { versi, pesan: "Layanan gagal disimpan. Coba lagi beberapa saat lagi.", nilai };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+  // redirect() harus di luar try/catch agar tidak tertangkap sebagai error.
+  redirect("/admin");
+}
+
+export async function ubahLayanan(stateSebelumnya, formData) {
+  // Cek login di server sebelum apa pun; tidak login -> redirect ke /admin/login.
+  const { supabase } = await requireAdmin();
+
+  const id = String(formData.get("id") ?? "").trim();
+  const nilai = bacaIsianLayanan(formData);
+  const versi = Date.now();
+
+  if (!idValid(id)) {
+    return { versi, pesan: "Layanan tidak ditemukan.", nilai };
+  }
+
+  const { error, baris } = validasiIsianLayanan(nilai);
+  if (Object.keys(error).length > 0) {
+    return { versi, pesan: PESAN_PERIKSA, error, nilai };
+  }
+
+  try {
+    const { data, error: errorSimpan } = await supabase
+      .from("produk")
+      .update(baris)
+      .eq("id", id)
+      .select("id");
+
+    if (errorSimpan) throw new Error(errorSimpan.code ?? errorSimpan.message);
+    if (!data || data.length === 0) {
+      return { versi, pesan: "Layanan tidak ditemukan atau sudah dihapus.", nilai };
+    }
+  } catch (err) {
+    console.error("Layanan gagal diubah:", err.message);
+    return { versi, pesan: "Perubahan layanan gagal disimpan. Coba lagi beberapa saat lagi.", nilai };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+  revalidatePath(`/produk/${id}`);
+  redirect("/admin");
 }
 
 export async function hapusLayanan(stateSebelumnya, formData) {

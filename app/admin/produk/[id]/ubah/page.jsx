@@ -1,27 +1,42 @@
 import { notFound } from "next/navigation";
 import NavAdmin from "@/components/NavAdmin";
 import FormProduk from "@/components/FormProduk";
-import CatatanBelumAktif from "@/components/CatatanBelumAktif";
-import { cariProdukContoh } from "@/lib/data-contoh";
+import { ubahLayanan } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/supabase/admin";
+import { idValid } from "@/lib/permintaan";
 
-// US-09 (bonus di jalur offline): ubah produk.
-export default async function HalamanUbahProduk({ params }) {
-  await requireAdmin();
+// US-09: ubah layanan. Data lama diambil memakai koneksi sesi admin.
+export default async function HalamanUbahLayanan({ params }) {
+  const { supabase } = await requireAdmin();
 
   const { id } = await params;
-  const produk = cariProdukContoh(id);
+  if (!idValid(id)) notFound();
 
-  if (!produk) {
-    notFound();
+  const { data: layanan, error } = await supabase
+    .from("produk")
+    .select("id, nama, harga, deskripsi, foto_url, kategori")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Gagal memuat layanan:", error.message);
+    return (
+      <div className="flex flex-col gap-6 py-8">
+        <NavAdmin />
+        <h1 className="text-2xl font-extrabold">Ubah layanan</h1>
+        <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
+          Data layanan gagal dimuat. Coba muat ulang halaman.
+        </p>
+      </div>
+    );
   }
+  if (!layanan) notFound();
 
   return (
     <div className="flex flex-col gap-6 py-8">
       <NavAdmin />
-      <h1 className="text-2xl font-extrabold">Ubah produk</h1>
-      <CatatanBelumAktif>Simpan perubahan belum berfungsi: lihat US-09.</CatatanBelumAktif>
-      <FormProduk produk={produk} labelTombol="Simpan perubahan" />
+      <h1 className="text-2xl font-extrabold">Ubah layanan</h1>
+      <FormProduk layanan={layanan} aksi={ubahLayanan} labelTombol="Simpan perubahan" />
     </div>
   );
 }

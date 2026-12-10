@@ -556,3 +556,56 @@ tidak menghapus, menekan OK menghapus baris dari /admin, beranda, dan
 Table Editor.
 
 **Perbaikan:** Tidak ada.
+
+## US-08 Tambah layanan dan US-09 Ubah layanan (bonus)
+
+**Prompt:** *(disusun dengan bantuan Claude)*
+
+```
+Konteks: Baca AGENTS.md, docs/user-stories.md bagian US-08 dan US-09.
+Periksa app/admin/produk/baru/page.jsx, app/admin/produk/[id]/ubah/page.jsx,
+components/FormProduk.jsx, app/admin/actions.js, dan lib/supabase/admin.js.
+Ikuti pola form yang sudah ada (useActionState, tombol "Memproses...").
+
+Tugas:
+1. FormProduk dipakai untuk tambah dan ubah, dengan isian:
+   - Nama layanan* (2-100 karakter)
+   - Kategori* (pilihan: AC, Elektronik besar, Elektronik kecil, Lainnya)
+   - Harga mulai (angka bulat >= 0; keterangan di bawahnya:
+     "Isi 0 jika harga menyesuaikan kerusakan")
+   - Deskripsi* (maks. 1000 karakter)
+   - Ikon/foto: pilihan dari ikon yang ada di public/layanan/
+     (ac, kulkas, mesin-cuci, dispenser, magic-com, blender, kipas, lainnya)
+2. US-08: Server Action tambahLayanan memanggil requireAdmin() di awal,
+   memvalidasi isian di server, menyimpan ke tabel produk, revalidatePath
+   untuk /admin dan /, lalu redirect ke /admin.
+3. US-09: halaman ubah mengambil data lama berdasarkan id (memakai
+   requireAdmin) dan mengisi form. Id tidak ada -> notFound().
+   Server Action ubahLayanan memanggil requireAdmin(), memvalidasi, menyimpan,
+   revalidatePath untuk /admin, /, dan /produk/<id>, lalu redirect ke /admin.
+4. Gagal validasi: pesan per kolom, isian tetap ada. Gagal simpan: pesan
+   jelas. Semua teks memakai kata "layanan". Hapus CatatanBelumAktif dari
+   kedua halaman.
+
+Batas: jangan mengubah tabel, RLS, atau file SQL. Jangan membuat fitur
+upload foto (itu bonus lain). Jangan memasang paket baru. Jangan
+menjalankan Git.
+
+Pemeriksaan: jelaskan file yang berubah. Cara uji: tambah layanan uji
+(muncul di /admin dan beranda), nama kosong ditolak, ubah harga layanan
+uji menjadi 50000 (beranda menampilkan "Mulai Rp 50.000"), lalu hapus
+layanan uji. Buka form tambah di jendela incognito: dialihkan ke login.
+```
+
+**Hasil:** FormProduk dipakai untuk tambah dan ubah layanan dengan isian
+nama, kategori, harga mulai (0 = menyesuaikan kerusakan), deskripsi, dan
+pilihan ikon. Server Action tambahLayanan dan ubahLayanan memanggil
+requireAdmin(), memvalidasi di server, menyimpan ke tabel produk, lalu
+kembali ke /admin. Form ubah terisi data lama; id yang tidak ada
+menampilkan halaman tidak ditemukan.
+Pengujian lulus: layanan uji muncul di /admin dan beranda, nama kosong
+ditolak, harga diubah menjadi 50000 tampil "Mulai Rp 50.000" di beranda,
+form tambah di jendela incognito dialihkan ke login. Layanan uji dihapus
+setelah pengujian.
+
+**Perbaikan:** Tidak ada.

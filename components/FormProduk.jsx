@@ -1,30 +1,133 @@
+"use client";
+
+import { useActionState } from "react";
 import Input from "@/components/Input";
 import Tombol from "@/components/Tombol";
+import { IKON_LAYANAN, KATEGORI_LAYANAN } from "@/lib/layanan";
 
-// Dipakai untuk tambah produk (US-08) dan ubah produk (US-09). Keduanya bonus di jalur offline.
-// Nama field sama dengan kolom tabel "produk".
-export default function FormProduk({ produk = {}, labelTombol }) {
+const kelasIsian =
+  "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none";
+
+function PesanKolom({ id, pesan }) {
+  if (!pesan) return null;
   return (
-    <form className="flex max-w-xl flex-col gap-4">
-      <Input label="Nama produk" name="nama" defaultValue={produk.nama} required />
+    <p id={id} className="-mt-2 text-sm text-bahaya">
+      {pesan}
+    </p>
+  );
+}
+
+// Form tambah layanan (US-08) dan ubah layanan (US-09). Data tetap disimpan di tabel `produk`.
+// Hanya mengirim data ke Server Action `aksi`; Supabase dipanggil di server, bukan di sini.
+export default function FormProduk({ layanan, aksi, labelTombol }) {
+  const [state, kirim, sedangProses] = useActionState(aksi, null);
+  const nilai = state?.nilai ?? {
+    nama: layanan?.nama ?? "",
+    kategori: layanan?.kategori ?? "",
+    harga: layanan ? String(layanan.harga ?? 0) : "0",
+    deskripsi: layanan?.deskripsi ?? "",
+    foto_url: layanan?.foto_url ?? "/layanan/lainnya.svg",
+  };
+  const error = state?.error ?? {};
+
+  const tandai = (nama) =>
+    error[nama] ? { "aria-invalid": true, "aria-describedby": `error-${nama}` } : {};
+
+  return (
+    // key berganti setiap kiriman: form dimuat ulang dengan isian dari state (tetap terisi jika gagal).
+    <form key={state?.versi ?? "awal"} action={kirim} className="flex max-w-xl flex-col gap-4" noValidate>
+      {state?.pesan && (
+        <p role="alert" className="rounded-lg border border-bahaya px-4 py-3 text-sm font-semibold text-bahaya">
+          {state.pesan}
+        </p>
+      )}
+
+      {layanan && <input type="hidden" name="id" value={layanan.id} />}
+
       <Input
-        label="Harga (Rp)"
+        label="Nama layanan *"
+        name="nama"
+        maxLength={100}
+        placeholder="Contoh: Servis AC"
+        defaultValue={nilai.nama}
+        {...tandai("nama")}
+      />
+      <PesanKolom id="error-nama" pesan={error.nama} />
+
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+        Kategori *
+        <select name="kategori" defaultValue={nilai.kategori} className={kelasIsian} {...tandai("kategori")}>
+          <option value="" disabled>
+            Pilih kategori
+          </option>
+          {KATEGORI_LAYANAN.map((kategori) => (
+            <option key={kategori} value={kategori}>
+              {kategori}
+            </option>
+          ))}
+        </select>
+      </label>
+      <PesanKolom id="error-kategori" pesan={error.kategori} />
+
+      <Input
+        label="Harga mulai (Rp)"
         name="harga"
         type="number"
+        inputMode="numeric"
         min="0"
-        defaultValue={produk.harga}
-        required
+        step="1"
+        defaultValue={nilai.harga}
+        aria-describedby={error.harga ? "error-harga keterangan-harga" : "keterangan-harga"}
+        aria-invalid={error.harga ? true : undefined}
       />
-      <Input label="Kategori" name="kategori" defaultValue={produk.kategori} />
+      <p id="keterangan-harga" className="-mt-2 text-sm text-teks-lembut">
+        Isi 0 jika harga menyesuaikan kerusakan
+      </p>
+      <PesanKolom id="error-harga" pesan={error.harga} />
+
       <Input
-        label="Link foto"
-        name="foto_url"
-        placeholder="https://... atau /produk/nama-file.svg"
-        defaultValue={produk.foto_url}
+        label="Deskripsi *"
+        name="deskripsi"
+        textarea
+        maxLength={1000}
+        defaultValue={nilai.deskripsi}
+        {...tandai("deskripsi")}
       />
-      <Input label="Deskripsi" name="deskripsi" textarea defaultValue={produk.deskripsi} />
+      <PesanKolom id="error-deskripsi" pesan={error.deskripsi} />
+
+      <fieldset className="flex flex-col gap-2" {...tandai("foto_url")}>
+        <legend className="mb-1.5 text-sm font-semibold">Ikon layanan *</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {IKON_LAYANAN.map((ikon) => (
+            <label
+              key={ikon.nilai}
+              className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-garis p-2 text-sm has-[:checked]:border-utama has-[:checked]:text-utama"
+            >
+              <img src={ikon.nilai} alt="" className="h-12 w-12 object-contain" />
+              <span className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name="foto_url"
+                  value={ikon.nilai}
+                  defaultChecked={nilai.foto_url === ikon.nilai}
+                  className="h-4 w-4 accent-utama"
+                />
+                {ikon.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <PesanKolom id="error-foto_url" pesan={error.foto_url} />
+
       <div className="flex gap-3">
-        <Tombol type="submit">{labelTombol}</Tombol>
+        <Tombol
+          type="submit"
+          disabled={sedangProses}
+          className="disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          {sedangProses ? "Memproses..." : labelTombol}
+        </Tombol>
         <Tombol href="/admin" varian="garis">
           Batal
         </Tombol>
