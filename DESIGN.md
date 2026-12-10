@@ -4,7 +4,7 @@ Ikuti panduan ini setiap kali membuat atau mengubah tampilan, supaya semua halam
 
 ## Warna
 
-Warna mengikuti identitas Berkah Tehnik: biru tua (`utama`), turquoise (`harga`), putih (`latar`), dan abu-abu (`permukaan`, `garis`, `teks-lembut`).
+Warna mengikuti identitas Berkah Tehnik: biru tua (`utama`) sebagai warna utama, turquoise (`aksen`, `harga`) hanya sebagai aksen, putih (`latar`), dan abu-abu (`permukaan`, `garis`, `teks-lembut`). Kesan yang dituju: rapi, sejuk, bisa dipercaya.
 
 | Token | Nilai | Dipakai untuk |
 | --- | --- | --- |
@@ -15,6 +15,8 @@ Warna mengikuti identitas Berkah Tehnik: biru tua (`utama`), turquoise (`harga`)
 | `teks-lembut` | `#64748b` | Teks pendukung: kategori, keterangan |
 | `utama` | `#0b2e59` | Tombol utama, tautan aktif, nama toko |
 | `utama-gelap` | `#071f3d` | Tombol utama saat disorot |
+| `aksen` | `#14b8c4` | Hiasan saja: garis aksen, ikon, titik penanda. Jangan untuk teks (kontras di latar putih kurang) |
+| `aksen-lembut` | `#e6f7f8` | Latar lembut untuk sorotan kecil atau badge |
 | `harga` / `harga-latar` | `#0e6f78` / `#d9f4f5` | Label harga |
 | `bahaya` | `#b42318` | Aksi hapus dan pesan error |
 
@@ -33,7 +35,8 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 
 | Komponen | Fungsi |
 | --- | --- |
-| `Tombol` | Tombol dan tautan berbentuk tombol (varian `utama`, `garis`, `bahaya`) |
+| `Tombol` | Tombol dan tautan berbentuk tombol (varian `utama`, `garis`, `bahaya`; ukuran `normal`, `kecil`). Tinggi minimal 44 px |
+| `MunculSaatScroll` | Pembungkus agar konten muncul halus saat pertama masuk layar |
 | `Input` | Kolom isian beserta label, termasuk textarea |
 | `KartuProduk` | Kartu di katalog |
 | `TabelProduk` | Daftar produk di halaman admin |
@@ -45,6 +48,29 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 - Lebar konten maksimal `max-w-5xl`, rata kiri.
 - Katalog: 2 kolom di HP, 3 kolom di layar lebar.
 - Selalu cek tampilan di lebar HP (sekitar 390 px).
+
+- Header menempel di atas (sticky), latar putih semi transparan dengan blur dan garis bawah tipis, tombol "Ajukan servis" di kanan.
+- Footer: tiga kolom di desktop (identitas, kontak, tautan), satu kolom di HP.
+
+## Gerak (motion)
+
+Gerak dipakai seperlunya, halus, dan tidak mengganggu.
+
+| Animasi | Kelas | Dipakai untuk |
+| --- | --- | --- |
+| `muncul` | `animate-muncul` atau komponen `MunculSaatScroll` | Fade + geser naik 12 px, 500 ms ease-out. Untuk bagian yang masuk layar |
+| `putar-pelan` | `animate-putar-pelan` | Ikon roda gigi atau logo, satu putaran 6 detik. Hanya saat hover |
+| `hembus` | `animate-hembus` | Garis angin (ilustrasi AC), geser horizontal pelan berulang |
+
+- Transisi hover: 200 ms `ease-out`, hanya warna dan bayangan. Jangan menggeser tata letak.
+- Efek hover memakai varian `hover:` Tailwind, yang otomatis hanya aktif di perangkat yang mendukung hover.
+- Jangan pasang paket animasi (misalnya framer-motion); cukup CSS di `app/globals.css`.
+- Fokus keyboard (`focus-visible`) harus selalu terlihat jelas: garis biru tua 3 px.
+
+### Reduced motion
+
+- Jika pengguna mengaktifkan `prefers-reduced-motion: reduce`, semua animasi dan transisi dimatikan di `app/globals.css`.
+- Konten tidak boleh bergantung pada animasi untuk terlihat: elemen `muncul-saat-scroll` tetap tampil penuh saat animasi mati, saat JavaScript mati, atau saat browser tidak punya `IntersectionObserver`.
 
 ## Bahasa
 
