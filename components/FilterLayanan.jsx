@@ -44,7 +44,7 @@ export default function FilterLayanan({ kategori, q }) {
       <nav aria-label="Kategori layanan" className="-mx-1 overflow-x-auto px-1 pb-1">
         <ul className="flex gap-2 whitespace-nowrap text-sm">
           {[null, ...DAFTAR_KATEGORI].map((pilihan) => {
-            const aktif = (kategori ?? null) === pilihan;
+            const aktif = (kategori || null) === pilihan;
             return (
               <li key={pilihan ?? "semua"}>
                 <Link
