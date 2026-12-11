@@ -38,6 +38,7 @@
   --animate-apung: apung 5s ease-in-out infinite;
   --animate-denyut: denyut 2.4s ease-out infinite;
   --animate-masuk-atas: masuk-atas 250ms ease-out both;
+  --animate-pudar: pudar 200ms ease-out both;
   --animate-gambar-centang: gambar-centang 500ms ease-out 250ms both;
 
   @keyframes muncul {
@@ -76,6 +77,16 @@
     }
     50% {
       transform: translateY(-8px);
+    }
+  }
+
+  /* Fade singkat, misalnya saat hasil filter katalog berubah. */
+  @keyframes pudar {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
     }
   }
 

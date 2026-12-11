@@ -27,7 +27,7 @@ export default function Tombol({
 
   if (href) {
     return (
-      <Link href={href} className={kelas}>
+      <Link href={href} className={kelas} {...props}>
         {children}
       </Link>
     );

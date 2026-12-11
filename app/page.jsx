@@ -1,10 +1,8 @@
 import Link from "next/link";
-import KartuProduk from "@/components/KartuProduk";
-import Tombol from "@/components/Tombol";
-import TombolWhatsApp from "@/components/TombolWhatsApp";
 import MunculSaatScroll from "@/components/MunculSaatScroll";
 import Wadah from "@/components/Wadah";
-import FilterLayanan, { DAFTAR_KATEGORI } from "@/components/FilterLayanan";
+import KatalogLayanan from "@/components/KatalogLayanan";
+import { KATEGORI_LAYANAN } from "@/lib/layanan";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 import { toko } from "@/lib/toko";
 
@@ -16,25 +14,15 @@ function ambilParam(nilai) {
   return (Array.isArray(nilai) ? nilai[0] : nilai) ?? "";
 }
 
-// Escape karakter khusus ilike (\ % _) dan buang * (wildcard PostgREST),
-// supaya kata kunci dicari apa adanya.
-function polaIlike(q) {
-  const aman = q.replace(/\*/g, "").replace(/[\\%_]/g, (k) => `\\${k}`);
-  return `%${aman}%`;
-}
-
-async function ambilDaftarLayanan({ kategori, q }) {
+// Ambil SEMUA layanan sekali; penyaringan kategori dan pencarian terjadi di browser
+// (KatalogLayanan). Layanan hanya belasan, jadi ringan.
+async function ambilDaftarLayanan() {
   try {
     const supabase = buatSupabaseServer();
-    let query = supabase
+    const { data, error } = await supabase
       .from("produk")
       .select("id, nama, harga, foto_url, kategori")
       .order("id", { ascending: true });
-
-    if (kategori) query = query.eq("kategori", kategori);
-    if (q) query = query.ilike("nama", polaIlike(q));
-
-    const { data, error } = await query;
 
     if (error) {
       console.error("Gagal memuat layanan:", error.message);
@@ -147,11 +135,6 @@ const caraPelayanan = [
   { judul: "Konsultasi dulu", teks: "Ceritakan kerusakannya, lalu tentukan bersama." },
 ];
 
-// Jeda muncul bergantian untuk 6 kartu pertama; kartu berikutnya tanpa jeda.
-function jedaKartu(urutan) {
-  return urutan < 6 ? { animationDelay: `${urutan * 80}ms` } : undefined;
-}
-
 // Ilustrasi unit AC dengan garis angin, roda gigi berputar, dan dua kartu melayang.
 // Murni hiasan (isi kartunya sudah ada di poin centang), jadi disembunyikan dari pembaca layar.
 function IlustrasiAC() {
@@ -223,13 +206,13 @@ function KartuApung({ className, jeda, judul, teks, ikon }) {
 
 export default async function HalamanKatalog({ searchParams }) {
   const params = await searchParams;
+  // ?kategori= dan ?q= hanya nilai awal filter di browser (link tetap bisa dibagikan).
   const kategoriMentah = ambilParam(params.kategori);
   // Kategori di luar daftar diabaikan.
-  const kategori = DAFTAR_KATEGORI.includes(kategoriMentah) ? kategoriMentah : "";
+  const kategori = KATEGORI_LAYANAN.includes(kategoriMentah) ? kategoriMentah : "";
   const q = ambilParam(params.q).trim().slice(0, 50);
-  const adaFilter = Boolean(kategori || q);
 
-  const { daftar: daftarLayanan, gagal } = await ambilDaftarLayanan({ kategori, q });
+  const { daftar: daftarLayanan, gagal } = await ambilDaftarLayanan();
 
   return (
     <>
@@ -324,46 +307,25 @@ export default async function HalamanKatalog({ searchParams }) {
         className="-mt-10 bg-permukaan pt-[104px] pb-16 sm:pt-[136px] sm:pb-24"
       >
         <Wadah className="flex flex-col gap-7">
-          <MunculSaatScroll className="flex flex-col gap-7">
-            <div>
-              <p className={kelasLabel}>Layanan kami</p>
-              <h2 id="judul-produk" className={kelasJudulBagian}>
-                Barang apa yang perlu diservis?
-              </h2>
-              <p className="mt-2.5 max-w-[520px] text-teks-lembut">
-                Pilih kategori atau cari layanan. Harga menyesuaikan kerusakan dan dicek dulu oleh
-                teknisi.
-              </p>
-            </div>
-            <FilterLayanan kategori={kategori} q={q} />
+          <MunculSaatScroll>
+            <p className={kelasLabel}>Layanan kami</p>
+            <h2 id="judul-produk" className={kelasJudulBagian}>
+              Barang apa yang perlu diservis?
+            </h2>
+            <p className="mt-2.5 max-w-[520px] text-teks-lembut">
+              Pilih kategori atau cari layanan. Harga menyesuaikan kerusakan dan dicek dulu oleh
+              teknisi.
+            </p>
           </MunculSaatScroll>
 
           {gagal ? (
             <p role="alert" className="rounded-2xl border border-bahaya bg-latar px-4 py-6 text-bahaya">
               Layanan gagal dimuat. Coba muat ulang halaman.
             </p>
-          ) : daftarLayanan.length === 0 && adaFilter ? (
-            <div className="flex flex-col gap-4 rounded-2xl border border-garis bg-latar px-4 py-6">
-              <p className="text-teks">
-                Layanan tidak ditemukan. Coba kata lain atau tanyakan lewat WhatsApp.
-              </p>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <TombolWhatsApp />
-                <Tombol href="/" varian="garis">
-                  Reset
-                </Tombol>
-              </div>
-            </div>
           ) : daftarLayanan.length === 0 ? (
             <p className="rounded-2xl border border-garis bg-latar px-4 py-6 text-teks">Belum ada layanan</p>
           ) : (
-            <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
-              {daftarLayanan.map((produk, urutan) => (
-                <MunculSaatScroll key={produk.id} className="grid" style={jedaKartu(urutan)}>
-                  <KartuProduk produk={produk} />
-                </MunculSaatScroll>
-              ))}
-            </div>
+            <KatalogLayanan daftar={daftarLayanan} kategoriAwal={kategori} qAwal={q} />
           )}
         </Wadah>
       </section>
