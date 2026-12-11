@@ -8,6 +8,8 @@ import FormFotoLayanan from "@/components/FormFotoLayanan";
 import { ubahLayanan } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { idValid } from "@/lib/permintaan";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
 
 // US-09: ubah layanan. Data lama diambil memakai koneksi sesi admin.
 export default async function HalamanUbahLayanan({ params }) {
@@ -28,9 +30,13 @@ export default async function HalamanUbahLayanan({ params }) {
       <div className="flex flex-col gap-6 py-8">
         <NavAdmin />
         <h1 className="text-2xl font-extrabold">Ubah layanan</h1>
-        <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
-          Data layanan gagal dimuat. Coba muat ulang halaman.
-        </p>
+        <KeadaanKosong
+          varian="gagal"
+          ikon="peringatan"
+          judul="Data layanan gagal dimuat"
+          pesan="Periksa koneksi internet, lalu muat ulang halaman."
+          aksi={<TombolMuatUlang />}
+        />
       </div>
     );
   }

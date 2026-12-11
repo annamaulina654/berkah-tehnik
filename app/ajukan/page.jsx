@@ -2,6 +2,8 @@ import FormPermintaan from "@/components/FormPermintaan";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 import Wadah from "@/components/Wadah";
 import PitaJudul from "@/components/PitaJudul";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
 
 export const metadata = { title: "Ajukan Permintaan Servis" };
 
@@ -45,11 +47,15 @@ export default async function HalamanAjukan({ searchParams }) {
         <div className="rounded-[20px] border border-garis bg-latar p-5 shadow-[0_24px_60px_-24px_rgb(11_46_89/0.25)] sm:p-8">
           <p className="mb-6 text-sm text-teks-lembut">Kolom bertanda * wajib diisi.</p>
           {gagal ? (
-            <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
-              Formulir gagal dimuat. Coba muat ulang halaman atau hubungi kami lewat WhatsApp.
-            </p>
+            <KeadaanKosong
+              varian="gagal"
+              ikon="peringatan"
+              judul="Formulir gagal dimuat"
+              pesan="Coba muat ulang halaman atau hubungi kami lewat WhatsApp."
+              aksi={<TombolMuatUlang />}
+            />
           ) : daftarLayanan.length === 0 ? (
-            <p className="rounded-2xl bg-permukaan px-4 py-6 text-teks">Belum ada layanan</p>
+            <KeadaanKosong ikon="alat" judul="Belum ada layanan" />
           ) : (
             <FormPermintaan
               daftarLayanan={daftarLayanan}

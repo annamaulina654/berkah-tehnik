@@ -3,6 +3,8 @@ import NavAdmin from "@/components/NavAdmin";
 import Tombol from "@/components/Tombol";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { LABEL_METODE, formatTanggal } from "@/lib/permintaan";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
 
 export const metadata = { title: "Ringkasan | Admin Berkah Tehnik" };
 
@@ -98,9 +100,14 @@ export default async function HalamanRingkasan() {
       </div>
 
       {adaAngkaGagal && (
-        <p role="alert" className="rounded-2xl border border-bahaya bg-latar px-4 py-3 text-sm font-semibold text-bahaya">
-          Sebagian angka gagal dimuat (ditandai &quot;–&quot;). Coba muat ulang halaman.
-        </p>
+        <KeadaanKosong
+          varian="gagal"
+          ikon="peringatan"
+          ukuran="kecil"
+          judul="Sebagian angka gagal dimuat"
+          pesan={"Angka yang gagal ditandai “–”."}
+          aksi={<TombolMuatUlang />}
+        />
       )}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -157,11 +164,24 @@ export default async function HalamanRingkasan() {
         </div>
 
         {terbaru.gagal ? (
-          <p role="alert" className="px-5 py-6 text-bahaya">
-            Daftar permintaan terbaru gagal dimuat. Coba muat ulang halaman.
-          </p>
+          <div className="p-4">
+            <KeadaanKosong
+              varian="gagal"
+              ikon="peringatan"
+              ukuran="kecil"
+              judul="Permintaan terbaru gagal dimuat"
+              aksi={<TombolMuatUlang />}
+            />
+          </div>
         ) : terbaru.daftar.length === 0 ? (
-          <p className="px-5 py-6 text-teks-lembut">Tidak ada permintaan yang menunggu.</p>
+          <div className="p-4">
+            <KeadaanKosong
+              ikon="daftar"
+              ukuran="kecil"
+              judul="Semua permintaan sudah ditangani"
+              pesan="Tidak ada permintaan yang menunggu."
+            />
+          </div>
         ) : (
           <ul className="divide-y divide-garis">
             {terbaru.daftar.map((p) => (

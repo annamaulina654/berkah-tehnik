@@ -2,6 +2,8 @@ import NavAdmin from "@/components/NavAdmin";
 import TabelProduk from "@/components/TabelProduk";
 import Tombol from "@/components/Tombol";
 import { requireAdmin } from "@/lib/supabase/admin";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
 
 async function ambilDaftarLayanan(supabase) {
   try {
@@ -35,13 +37,20 @@ export default async function HalamanAdmin() {
         <Tombol href="/admin/produk/baru">Tambah layanan</Tombol>
       </div>
       {gagal ? (
-        <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
-          Daftar layanan gagal dimuat. Coba muat ulang halaman.
-        </p>
+        <KeadaanKosong
+          varian="gagal"
+          ikon="peringatan"
+          judul="Daftar layanan gagal dimuat"
+          pesan="Periksa koneksi internet, lalu muat ulang halaman."
+          aksi={<TombolMuatUlang />}
+        />
       ) : daftarLayanan.length === 0 ? (
-        <p className="rounded-2xl border border-garis px-4 py-6 text-teks-lembut">
-          Belum ada layanan. Tambahkan layanan pertama lewat tombol &quot;Tambah layanan&quot;.
-        </p>
+        <KeadaanKosong
+          ikon="alat"
+          judul="Belum ada layanan"
+          pesan="Tambahkan layanan pertama supaya tampil di katalog."
+          aksi={<Tombol href="/admin/produk/baru">Tambah layanan</Tombol>}
+        />
       ) : (
         <TabelProduk daftarProduk={daftarLayanan} />
       )}

@@ -5,6 +5,8 @@ import Tombol from "@/components/Tombol";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 import Wadah from "@/components/Wadah";
 import PitaJudul from "@/components/PitaJudul";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
 
 async function ambilLayanan(id) {
   try {
@@ -41,9 +43,13 @@ export default async function HalamanDetailProduk({ params }) {
       <div className="bg-permukaan pb-16">
         <PitaJudul jejak={jejakDasar} judul="Detail layanan" />
         <Wadah className="relative -mt-12">
-          <p role="alert" className={`${kelasKartu} px-5 py-6 text-bahaya`}>
-            Layanan gagal dimuat. Coba muat ulang halaman.
-          </p>
+          <KeadaanKosong
+            varian="gagal"
+            ikon="peringatan"
+            judul="Layanan gagal dimuat"
+            pesan="Periksa koneksi internet, lalu muat ulang halaman."
+            aksi={<TombolMuatUlang />}
+          />
         </Wadah>
       </div>
     );

@@ -12,6 +12,8 @@ import {
   pesanKabariPelanggan,
   tautanWhatsApp,
 } from "@/lib/permintaan";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
 
 export default async function HalamanDetailPermintaan({ params }) {
   const { supabase } = await requireAdmin();
@@ -31,9 +33,13 @@ export default async function HalamanDetailPermintaan({ params }) {
       <div className="flex flex-col gap-6 py-8">
         <NavAdmin />
         <TautanKembali />
-        <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
-          Permintaan gagal dimuat. Coba muat ulang halaman.
-        </p>
+        <KeadaanKosong
+          varian="gagal"
+          ikon="peringatan"
+          judul="Permintaan gagal dimuat"
+          pesan="Periksa koneksi internet, lalu muat ulang halaman."
+          aksi={<TombolMuatUlang />}
+        />
       </div>
     );
   }

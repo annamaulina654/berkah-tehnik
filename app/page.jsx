@@ -5,6 +5,8 @@ import KatalogLayanan from "@/components/KatalogLayanan";
 import { KATEGORI_LAYANAN } from "@/lib/layanan";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 import { toko } from "@/lib/toko";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
 
 // Selalu ambil data terbaru dari database setiap kali halaman dibuka.
 export const dynamic = "force-dynamic";
@@ -319,11 +321,15 @@ export default async function HalamanKatalog({ searchParams }) {
           </MunculSaatScroll>
 
           {gagal ? (
-            <p role="alert" className="rounded-2xl border border-bahaya bg-latar px-4 py-6 text-bahaya">
-              Layanan gagal dimuat. Coba muat ulang halaman.
-            </p>
+            <KeadaanKosong
+              varian="gagal"
+              ikon="peringatan"
+              judul="Layanan gagal dimuat"
+              pesan="Periksa koneksi internet, lalu muat ulang halaman."
+              aksi={<TombolMuatUlang />}
+            />
           ) : daftarLayanan.length === 0 ? (
-            <p className="rounded-2xl border border-garis bg-latar px-4 py-6 text-teks">Belum ada layanan</p>
+            <KeadaanKosong ikon="alat" judul="Belum ada layanan" />
           ) : (
             <KatalogLayanan daftar={daftarLayanan} kategoriAwal={kategori} qAwal={q} />
           )}
