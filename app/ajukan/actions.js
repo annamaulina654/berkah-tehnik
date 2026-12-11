@@ -6,12 +6,17 @@ import {
   ambilTeks,
   bacaIsianPermintaan,
   barisPermintaan,
+  buatKodePermintaan,
   validasiIsianPermintaan,
 } from "@/lib/permintaan";
 
 const PESAN_GAGAL_SIMPAN = "Permintaan gagal dikirim. Coba lagi atau hubungi kami lewat WhatsApp.";
-const PESAN_BERHASIL =
-  "Permintaan diterima. Pemilik Berkah Tehnik akan menghubungi Anda lewat WhatsApp untuk konfirmasi jadwal.";
+// Kode error PostgreSQL untuk pelanggaran unique (di sini: kode permintaan sudah dipakai).
+const KODE_BENTROK = "23505";
+
+function pesanBerhasil(kode) {
+  return `Permintaan diterima. Nomor permintaan Anda: ${kode}. Simpan nomor ini. Pemilik Berkah Tehnik akan menghubungi Anda lewat WhatsApp untuk konfirmasi jadwal.`;
+}
 
 export async function kirimPermintaan(stateSebelumnya, formData) {
   const nilai = bacaIsianPermintaan(formData);
@@ -20,7 +25,9 @@ export async function kirimPermintaan(stateSebelumnya, formData) {
 
   // Kolom jebakan: manusia tidak melihatnya, bot biasanya mengisinya.
   if (ambilTeks(formData, "website")) {
-    return { versi, berhasil: true, pesan: PESAN_BERHASIL, nilai: {} };
+    // Bot: tampak berhasil, tetapi tidak ada yang disimpan.
+    const kode = buatKodePermintaan();
+    return { versi, berhasil: true, pesan: pesanBerhasil(kode), kode, nilai: {} };
   }
 
   const { error, telepon } = validasiIsianPermintaan(nilai);
@@ -28,11 +35,13 @@ export async function kirimPermintaan(stateSebelumnya, formData) {
     return { versi, berhasil: false, pesan: "Periksa lagi isian yang ditandai.", error, nilai };
   }
 
+  let kode;
+  let namaLayanan;
   try {
     // Pastikan layanan yang dipilih memang ada (hanya baca).
     const { data: layanan, error: errorLayanan } = await buatSupabaseServer()
       .from("produk")
-      .select("id")
+      .select("id, nama")
       .eq("id", nilai.layanan_id)
       .maybeSingle();
 
@@ -47,21 +56,35 @@ export async function kirimPermintaan(stateSebelumnya, formData) {
       };
     }
 
-    // Simpan sebagai pengunjung (kunci publishable, RLS berlaku). Tanpa .select():
-    // pengunjung tidak boleh membaca tabel ini.
-    const supabase = await buatSupabaseSesi();
-    const { error: errorSimpan } = await supabase.from("permintaan_servis").insert({
-      ...barisPermintaan(nilai, telepon),
-      sumber: "website",
-      status: "menunggu",
-    });
+    namaLayanan = layanan.nama;
 
-    if (errorSimpan) throw new Error(errorSimpan.code ?? errorSimpan.message);
+    // Simpan sebagai pengunjung (kunci publishable, RLS berlaku). Tanpa .select():
+    // pengunjung tidak boleh membaca tabel ini. Kode dibuat di server; jika kebetulan
+    // bentrok dengan kode yang sudah ada, buat kode baru dan coba sekali lagi.
+    const supabase = await buatSupabaseSesi();
+    const baris = { ...barisPermintaan(nilai, telepon), sumber: "website", status: "menunggu" };
+    for (let percobaan = 1; percobaan <= 2; percobaan++) {
+      kode = buatKodePermintaan();
+      const { error: errorSimpan } = await supabase
+        .from("permintaan_servis")
+        .insert({ ...baris, kode });
+      if (!errorSimpan) break;
+      if (errorSimpan.code === KODE_BENTROK && percobaan === 1) continue;
+      throw new Error(errorSimpan.code ?? errorSimpan.message);
+    }
   } catch (err) {
     // Jangan mencatat nomor atau alamat pelanggan; cukup pesan error-nya.
     console.error("Permintaan servis gagal disimpan:", err.message);
     return { versi, berhasil: false, pesan: PESAN_GAGAL_SIMPAN, nilai };
   }
 
-  return { versi, berhasil: true, pesan: PESAN_BERHASIL, nilai: {} };
+  return {
+    versi,
+    berhasil: true,
+    pesan: pesanBerhasil(kode),
+    kode,
+    // Untuk tombol opsional "Kirim ringkasan ke WhatsApp toko".
+    ringkasan: { kode, nama: nilai.nama, layanan: namaLayanan },
+    nilai: {},
+  };
 }

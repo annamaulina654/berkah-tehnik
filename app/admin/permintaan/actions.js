@@ -49,6 +49,8 @@ export async function tambahPermintaanManual(stateSebelumnya, formData) {
       };
     }
 
+    // Kode permintaan (BT-xxxxxx) sengaja tidak dikirim: database membuatnya otomatis
+    // lewat default kolom kode (docs/kode-permintaan.sql).
     const { data, error: errorSimpan } = await supabase
       .from("permintaan_servis")
       .insert({ ...barisPermintaan(nilai, telepon), sumber: nilai.sumber, status: "menunggu" })

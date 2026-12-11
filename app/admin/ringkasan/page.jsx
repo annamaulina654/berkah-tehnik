@@ -53,7 +53,7 @@ export default async function HalamanRingkasan() {
       hitung(supabase.from("produk").select("id", { count: "exact", head: true })),
       supabase
         .from("permintaan_servis")
-        .select("id, created_at, nama, metode, produk(nama)")
+        .select("id, kode, created_at, nama, metode, produk(nama)")
         .eq("status", "menunggu")
         .order("created_at", { ascending: false })
         .limit(5)
@@ -170,7 +170,8 @@ export default async function HalamanRingkasan() {
                   href={`/admin/permintaan/${p.id}`}
                   className="flex flex-col gap-0.5 px-5 py-3.5 transition-colors duration-200 hover:bg-permukaan/60 sm:flex-row sm:items-center sm:gap-4"
                 >
-                  <span className="text-xs text-teks-lembut sm:w-40 sm:shrink-0 sm:text-sm">
+                  <span className="text-xs text-teks-lembut sm:w-52 sm:shrink-0 sm:text-sm">
+                    <span className="font-mono font-semibold text-teks">{p.kode}</span> ·{" "}
                     {formatTanggal(p.created_at)}
                   </span>
                   <span className="font-bold text-teks sm:w-48 sm:shrink-0 sm:truncate">{p.nama}</span>
