@@ -50,7 +50,8 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 ## Tata letak
 
 - `<main>` tidak punya batas lebar. Setiap halaman membungkus isinya dengan `Wadah`; bagian beranda yang lebar penuh hanya membungkus isinya. Halaman admin sudah dibungkus lewat `app/admin/layout.jsx`.
-- Katalog: 2 kolom di HP, 3 kolom di layar lebar.
+- Katalog: kartu horizontal, 1 kolom di HP, 2 kolom di tablet, 3 kolom di layar lebar.
+- Label kecil di atas judul bagian memakai `text-harga` (bukan `aksen`, kontrasnya kurang) dan huruf kecil biasa.
 - Selalu cek tampilan di lebar HP (sekitar 390 px).
 
 - Header menempel di atas (sticky), latar putih semi transparan dengan blur dan garis bawah tipis: logo, nama toko, menu (Layanan, Cara Kerja, Wilayah, Kontak), dan tombol hijau "Chat WhatsApp". Di bawah 1024 px menu disembunyikan; di HP tombol WhatsApp hanya ikon.
