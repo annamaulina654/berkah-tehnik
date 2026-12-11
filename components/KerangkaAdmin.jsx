@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Wadah from "@/components/Wadah";
-import { keluar } from "@/app/admin/actions";
+import TombolKeluar from "@/components/TombolKeluar";
 
 // Kerangka halaman admin. Dipilih berdasarkan pathname (di klien), karena layout
 // tidak dirender ulang saat pindah antara /admin/login dan halaman admin lain.
@@ -39,14 +39,7 @@ export default function KerangkaAdmin({ children }) {
               <span className="hidden sm:inline">Lihat situs</span>
               <span className="sr-only sm:hidden">Lihat situs</span>
             </Link>
-            <form action={keluar}>
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white/10 focus-visible:outline-white"
-              >
-                Keluar
-              </button>
-            </form>
+            <TombolKeluar />
           </div>
         </Wadah>
       </header>
