@@ -1,7 +1,7 @@
-import Wadah from "@/components/Wadah";
+import KerangkaAdmin from "@/components/KerangkaAdmin";
 
-// Semua halaman admin dibungkus Wadah supaya lebar dan jarak tepinya tetap seperti sebelumnya.
-// Hanya tata letak; pemeriksaan login tetap di masing-masing halaman dan proxy.js.
+// Tata letak semua halaman /admin: bilah atas biru tua dan isi halaman di dalam Wadah.
+// Hanya tampilan; pemeriksaan login tetap di proxy.js dan requireAdmin() di tiap halaman.
 export default function LayoutAdmin({ children }) {
-  return <Wadah>{children}</Wadah>;
+  return <KerangkaAdmin>{children}</KerangkaAdmin>;
 }

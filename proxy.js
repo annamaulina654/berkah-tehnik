@@ -43,7 +43,7 @@ export async function proxy(request) {
     return alihkan(request, response, "/admin/login");
   }
   if (user && halamanLogin) {
-    return alihkan(request, response, "/admin");
+    return alihkan(request, response, "/admin/ringkasan");
   }
 
   return response;

@@ -31,7 +31,7 @@ export async function masuk(stateSebelumnya, formData) {
   }
 
   // redirect() harus di luar try/catch agar tidak tertangkap sebagai error.
-  redirect("/admin");
+  redirect("/admin/ringkasan");
 }
 
 export async function keluar() {

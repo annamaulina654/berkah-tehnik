@@ -1,23 +1,23 @@
-import Link from "next/link";
-import { keluar } from "@/app/admin/actions";
+import NavAdminKlien from "@/components/NavAdminKlien";
+import { requireAdmin } from "@/lib/supabase/admin";
 
-export default function NavAdmin() {
-  return (
-    <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-garis pb-4 text-sm">
-      <Link href="/admin/permintaan" className="font-semibold hover:text-utama">
-        Permintaan
-      </Link>
-      <Link href="/admin" className="font-semibold hover:text-utama">
-        Layanan
-      </Link>
-      <Link href="/admin/password" className="font-semibold hover:text-utama">
-        Ganti password
-      </Link>
-      <form action={keluar} className="ml-auto">
-        <button type="submit" className="text-teks-lembut hover:text-bahaya">
-          Keluar
-        </button>
-      </form>
-    </nav>
-  );
+// Menu admin. Jumlah permintaan "menunggu" dihitung di server dengan sesi admin
+// dari requireAdmin() (bukan secret key), jadi RLS tetap berlaku.
+export default async function NavAdmin() {
+  const { supabase } = await requireAdmin();
+
+  let jumlahMenunggu = 0;
+  try {
+    const { count, error } = await supabase
+      .from("permintaan_servis")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "menunggu");
+    if (error) throw new Error(error.message);
+    jumlahMenunggu = count ?? 0;
+  } catch (err) {
+    // Badge hanya pelengkap: jika gagal dihitung, badge tidak ditampilkan.
+    console.error("Gagal menghitung permintaan menunggu:", err.message);
+  }
+
+  return <NavAdminKlien jumlahMenunggu={jumlahMenunggu} />;
 }
