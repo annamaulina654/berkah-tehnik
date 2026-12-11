@@ -1,80 +1,134 @@
-# Katalog UMKM + Order WhatsApp
+# Berkah Tehnik — Katalog dan Permintaan Servis
 
-Template workshop vibe coding Creative Hub App Talent (CHAT) 2026. Repo ini berisi tampilan aplikasi katalog UMKM; tugasmu merangkainya menjadi sistem utuh dengan bantuan AI: database, login admin, keamanan, dan pemesanan lewat WhatsApp.
+Website untuk **Berkah Tehnik**, jasa pemasangan AC dan servis elektronik rumah tangga di Bangkalan dan Surabaya. Pelanggan bisa melihat layanan, bertanya lewat WhatsApp, dan mengajukan permintaan servis tanpa login. Pemilik mengelola permintaan, layanan, dan laporan dari halaman admin, termasuk dari HP.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fandixurniawan%2Fkatalog-umkm&project-name=katalog-umkm&repository-name=katalog-umkm)
+Dibuat untuk tugas akhir **CHAT Online 2026 (Creative Hub for App Talent)**, dari template [Katalog UMKM](https://github.com/andixurniawan/katalog-umkm).
 
-## Langkah awal
+- **Aplikasi:** https://berkah-tehnik-z1lp.vercel.app
+- **PRD dan catatan wawancara:** [`docs/PRD.md`](docs/PRD.md), [`docs/catatan-wawancara.md`](docs/catatan-wawancara.md)
+- **Panduan tampilan:** [`DESIGN.md`](DESIGN.md), pratinjau di [`docs/referensi-desain/`](docs/referensi-desain/)
+- **Jurnal prompt:** [`PROMPTS.md`](PROMPTS.md)
 
-1. **Salin repo ke akun GitHub-mu.** Klik tombol **Deploy with Vercel** di atas. Vercel akan membuat repo baru di akun GitHub-mu dan langsung men-deploy-nya. Setelah selesai, buka link Vercel-mu: katalog tampil dengan data contoh.
-2. **Buat proyek Supabase.** Masuk ke [supabase.com](https://supabase.com) dengan akun GitHub, lalu buat proyek baru. Simpan password database di tempat aman.
-3. **Siapkan database.** Di Supabase, buka **SQL Editor**, tempel seluruh isi `docs/schema.sql`, lalu klik **Run**. Tabel `produk` beserta data awal akan terbentuk.
-4. **Siapkan akun admin.** Ikuti panduan akun admin yang dibagikan mentor. Setelah itu matikan pendaftaran akun baru di **Authentication > Sign In / Providers**.
-5. **Isi environment variable di Vercel.** Buka proyekmu di Vercel > **Settings > Environment Variables**, lalu isi tiga variabel dari `.env.example`. Nilainya ada di Supabase > **Project Settings > API**. Setelah itu lakukan **Redeploy**.
-6. **Clone repo ke laptop.**
+## Tentang aplikasi ini
+
+- **Nama usaha:** Berkah Tehnik — Kmp. Pangloros, Desa Ba'engas, Kec. Labang, Kab. Bangkalan
+- **Pembuat:** Anna Maulina
+- **Link aplikasi:** https://berkah-tehnik-z1lp.vercel.app
+- **Fitur khusus klien:**
+  - US-K1 Formulir permintaan servis tanpa login, dengan nomor permintaan `BT-XXXXXX`
+  - US-K2 Kelola permintaan: daftar, filter dan pencarian instan, ubah status/metode/catatan, chat dan kabari pelanggan via WhatsApp, catat permintaan manual
+- **Fitur bonus yang dikerjakan:** US-07 sampai US-10 (kelola layanan), US-11 (kategori dan pencarian), US-13 (PWA), US-14 (AI draf deskripsi), US-29 (upload foto), US-30 (Ringkasan admin), teks promo WhatsApp otomatis, laporan CSV/PDF
+- **Catatan:** tabel `produk` dari template dipakai untuk menyimpan layanan servis. Harga diisi 0 karena harga menyesuaikan kerusakan (keputusan pemilik), sehingga tampil "Harga menyesuaikan kerusakan, dicek dulu oleh teknisi".
+
+## Fitur
+
+### Untuk pelanggan (tanpa login)
+
+| Fitur | Keterangan |
+| --- | --- |
+| Katalog layanan | 9 layanan dari database, dengan ikon atau foto, kategori, dan keterangan harga |
+| Kategori dan pencarian | Menyaring langsung tanpa muat ulang; link hasil bisa dibagikan |
+| Detail layanan | Deskripsi, garansi, metode pelayanan |
+| Pesan via WhatsApp | Pesan otomatis berisi nama layanan dan keterangan harga |
+| Ajukan servis | Formulir dengan validasi di server; setelah terkirim muncul nomor permintaan |
+| PWA | Bisa dipasang di layar utama HP; ada halaman offline |
+
+### Untuk admin (pemilik)
+
+| Fitur | Keterangan |
+| --- | --- |
+| Ringkasan | Jumlah permintaan per status, permintaan yang menunggu, tombol cepat |
+| Permintaan | Filter status, cari nama/nomor permintaan/WhatsApp, ubah status, catatan jadwal, kabari pelanggan, catat permintaan dari telepon atau WhatsApp |
+| Layanan | Tambah, ubah, hapus layanan; upload foto; draf deskripsi dengan AI; teks promo WhatsApp |
+| Laporan | Ringkasan per bulan, unduh CSV untuk Excel, cetak / simpan PDF |
+| Akun | Login, ganti password, keluar dengan konfirmasi |
+
+## Teknologi
+
+- **Next.js 16** (App Router, Server Actions) dan **Tailwind CSS**
+- **Supabase**: database Postgres, Auth, Storage, Row Level Security
+- **Gemini API** untuk draf deskripsi (dipanggil dari server)
+- **Vercel** untuk deploy, **GitHub** untuk kode dan code review lewat pull request
+
+## Menjalankan di laptop
+
+1. Clone dan pasang paket:
 
    ```bash
-   git clone https://github.com/<akunmu>/<nama-repo>.git
-   cd <nama-repo>
+   git clone https://github.com/annamaulina654/berkah-tehnik.git
+   cd berkah-tehnik
    npm install
    ```
 
-7. **Buat file `.env.local`.** Salin `.env.example` menjadi `.env.local`, lalu isi dengan nilai yang sama seperti di Vercel.
-8. **Jalankan di laptop.**
+2. Siapkan proyek Supabase. Di **SQL Editor**, jalankan file berikut secara berurutan:
+
+   | Urutan | File | Isi |
+   | --- | --- | --- |
+   | 1 | `docs/schema.sql` | Tabel `produk` dan RLS |
+   | 2 | `docs/permintaan-servis.sql` | Tabel `permintaan_servis` dan RLS (pengunjung hanya boleh mengirim) |
+   | 3 | `docs/kode-permintaan.sql` | Kolom nomor permintaan `BT-XXXXXX` |
+   | 4 | `docs/storage-foto-layanan.sql` | Bucket foto layanan dan aturan aksesnya |
+
+   Data layanan Berkah Tehnik diisi lewat **Table Editor** atau halaman admin. Buat satu akun admin di **Authentication > Users** dan matikan pendaftaran akun baru.
+
+3. Salin `.env.example` menjadi `.env.local`, lalu isi:
+
+   | Variabel | Sumber |
+   | --- | --- |
+   | `SUPABASE_URL` | Supabase > Project Settings > API (format `https://xxxx.supabase.co`) |
+   | `SUPABASE_PUBLISHABLE_KEY` | Supabase > API Keys |
+   | `SUPABASE_SECRET_KEY` | Supabase > API Keys (rahasia, hanya server) |
+   | `GEMINI_API_KEY` | Google AI Studio (rahasia, hanya server) |
+   | `GEMINI_MODEL` | Opsional, default `gemini-3.5-flash-lite` |
+
+   Isi variabel yang sama di **Vercel > Settings > Environment Variables**, lalu Redeploy.
+
+4. Jalankan:
 
    ```bash
    npm run dev
    ```
 
-   Buka `http://localhost:3000`.
+   Buka `http://localhost:3000`. Untuk menguji PWA dan halaman offline, pakai versi produksi: `npm run build` lalu `npm start`.
 
-## Alur kerja
+## Alur kerja pengembangan
 
-Kerjakan satu user story setiap kali, lalu simpan dan kirim perubahan:
+Setiap fitur dikerjakan di branch sendiri, lalu digabung lewat pull request setelah direview:
 
 ```bash
+git checkout -b fitur/nama-fitur
+# kerjakan dengan AI agent, uji, lalu:
 git add .
-git commit -m "US-01: katalog dari database"
-git push
+git commit -m "feat(US-xx): deskripsi singkat dalam bahasa Inggris"
+git push -u origin fitur/nama-fitur
 ```
 
-Setiap `git push`, Vercel otomatis men-deploy versi terbaru. Cek hasilnya di link Vercel-mu.
+Pesan commit memakai format Conventional Commits (`feat:`, `fix:`, `docs:`, `style:`, `chore:`). Setiap push ke `main` otomatis di-deploy oleh Vercel.
 
-Urutan yang disarankan: US-01, US-02, US-03, US-04, US-05, US-06, lalu fitur bonus. Daftar lengkap ada di `docs/user-stories.md`.
+## Keamanan
+
+- Semua halaman dan aksi admin diperiksa dua lapis: `proxy.js` dan `requireAdmin()` di server.
+- RLS aktif di semua tabel. Pengunjung hanya boleh mengirim permintaan baru dan tidak bisa membaca data permintaan siapa pun.
+- Secret key dan kunci Gemini hanya ada di server (`.env.local` dan Vercel), tidak di-commit, dan tanpa awalan `NEXT_PUBLIC_`.
+- Upload foto dibatasi JPEG/PNG/WebP maks. 3 MB, dan isi file diperiksa di server.
+- Laporan CSV hanya untuk admin dan mencegah rumus berbahaya saat dibuka di Excel.
 
 ## Isi repo
 
 | File atau folder | Isi |
 | --- | --- |
-| `AGENTS.md` | Aturan untuk AI agent, dibaca sebelum setiap prompt |
-| `DESIGN.md` | Panduan warna, huruf, dan komponen |
-| `PROMPTS.md` | Jurnal prompt, wajib diisi |
-| `docs/` | Problem statement, PRD, user story, rancangan teknis, skema database, checklist |
-| `lib/toko.js` | Nama toko, nomor WhatsApp, alamat, jam buka |
-| `app/` | Halaman aplikasi |
+| `AGENTS.md` | Aturan untuk AI agent, termasuk konteks Berkah Tehnik |
+| `DESIGN.md` | Warna, huruf, komponen, gerak, notifikasi, aturan admin |
+| `PROMPTS.md` | Jurnal prompt, hasil, dan perbaikan per fitur |
+| `docs/PRD.md` | Kebutuhan produk yang disahkan pemilik |
+| `docs/catatan-wawancara.md` | Hasil wawancara dan konfirmasi pemilik |
+| `docs/*.sql` | Skema database, RLS, dan Storage |
+| `docs/referensi-desain/` | Acuan desain beranda dan pratinjaunya |
+| `docs/checklist-*.md` | Checklist keamanan dan pengujian dari template |
+| `lib/` | Identitas toko, aturan permintaan, laporan, promo, upload, koneksi Supabase |
+| `app/` | Halaman publik dan admin |
 | `components/` | Komponen tampilan |
 
-## Menyesuaikan dengan usahamu
+## Kredit
 
-- Identitas toko: ubah `lib/toko.js`.
-- Warna: ubah bagian `@theme` di `app/globals.css` (lihat `DESIGN.md`).
-- Produk: ubah langsung di Supabase > **Table Editor > produk**.
-
-## Aturan penting
-
-- Jangan menyimpan kunci atau password di kode, dan jangan push file `.env.local`.
-- Jangan memberi awalan `NEXT_PUBLIC_` pada environment variable.
-- Isi `PROMPTS.md` setiap menyelesaikan fitur.
-
-## Sebelum mengumpulkan
-
-1. Jalankan semua poin di `docs/checklist-keamanan.md` dan `docs/checklist-pengujian.md` pada link Vercel.
-2. Lengkapi bagian di bawah ini.
-3. Push perubahan terakhir sebelum batas waktu.
-
-## Tentang aplikasi ini
-
-- **Nama usaha:**
-- **Pembuat:**
-- **Link aplikasi:**
-- **Fitur bonus yang dikerjakan:**
+Template awal: [Katalog UMKM](https://github.com/andixurniawan/katalog-umkm) oleh Andi Kurniawan untuk CHAT 2026. Logo dan data usaha dipakai atas izin pemilik Berkah Tehnik.
