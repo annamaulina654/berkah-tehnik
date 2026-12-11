@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Input from "@/components/Input";
+import InputPassword from "@/components/InputPassword";
 import Tombol from "@/components/Tombol";
 import { useToastHasil } from "@/components/Toast";
 import { masuk } from "@/app/admin/actions";
@@ -16,10 +17,9 @@ export default function FormLogin() {
   return (
     <form action={kirim} className="flex flex-col gap-4">
       <Input label="Email" name="email" type="email" autoComplete="email" required />
-      <Input
+      <InputPassword
         label="Password"
         name="password"
-        type="password"
         autoComplete="current-password"
         required
       />

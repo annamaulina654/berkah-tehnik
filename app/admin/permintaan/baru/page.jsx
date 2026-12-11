@@ -3,6 +3,9 @@ import FormPermintaan from "@/components/FormPermintaan";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { tambahPermintaanManual } from "@/app/admin/permintaan/actions";
 import { LABEL_SUMBER, SUMBER_MANUAL } from "@/lib/permintaan";
+import KeadaanKosong from "@/components/KeadaanKosong";
+import TombolMuatUlang from "@/components/TombolMuatUlang";
+import Tombol from "@/components/Tombol";
 
 const PILIHAN_SUMBER = Object.fromEntries(SUMBER_MANUAL.map((kode) => [kode, LABEL_SUMBER[kode]]));
 
@@ -27,13 +30,20 @@ export default async function HalamanCatatPermintaan() {
         </p>
       </div>
       {error ? (
-        <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
-          Daftar layanan gagal dimuat. Coba muat ulang halaman.
-        </p>
+        <KeadaanKosong
+          varian="gagal"
+          ikon="peringatan"
+          judul="Daftar layanan gagal dimuat"
+          pesan="Periksa koneksi internet, lalu muat ulang halaman."
+          aksi={<TombolMuatUlang />}
+        />
       ) : daftarLayanan.length === 0 ? (
-        <p className="rounded-2xl bg-permukaan px-4 py-6 text-teks">
-          Belum ada layanan. Tambahkan layanan dulu sebelum mencatat permintaan.
-        </p>
+        <KeadaanKosong
+          ikon="alat"
+          judul="Belum ada layanan"
+          pesan="Tambahkan layanan dulu sebelum mencatat permintaan."
+          aksi={<Tombol href="/admin/produk/baru">Tambah layanan</Tombol>}
+        />
       ) : (
         <FormPermintaan
           daftarLayanan={daftarLayanan}

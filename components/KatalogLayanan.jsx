@@ -6,6 +6,7 @@ import MunculSaatScroll from "@/components/MunculSaatScroll";
 import Tombol from "@/components/Tombol";
 import TombolWhatsApp from "@/components/TombolWhatsApp";
 import { KATEGORI_LAYANAN } from "@/lib/layanan";
+import KeadaanKosong from "@/components/KeadaanKosong";
 
 const JEDA_KETIK = 200; // ms
 
@@ -166,15 +167,19 @@ export default function KatalogLayanan({ daftar, kategoriAwal = "", qAwal = "" }
       </MunculSaatScroll>
 
       {hasil.length === 0 ? (
-        <div className="flex animate-pudar flex-col gap-4 rounded-2xl border border-garis bg-latar px-4 py-6">
-          <p className="text-teks">Layanan tidak ditemukan. Coba kata lain atau tanyakan lewat WhatsApp.</p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <TombolWhatsApp />
-            <Tombol href="/" varian="garis" onClick={reset}>
-              Reset
-            </Tombol>
-          </div>
-        </div>
+        <KeadaanKosong
+          ikon="cari"
+          judul="Layanan tidak ditemukan"
+          pesan="Coba kata lain atau tanyakan lewat WhatsApp."
+          aksi={
+            <>
+              <Tombol href="/" varian="garis" ukuran="besar" onClick={reset}>
+                Reset
+              </Tombol>
+              <TombolWhatsApp />
+            </>
+          }
+        />
       ) : sudahDisaring ? (
         // Setelah menyaring: kartu langsung tampil dengan fade singkat (key berganti = fade diputar ulang).
         <div key={`${kategori}|${qCari}`} className="grid animate-pudar gap-[18px] sm:grid-cols-2 lg:grid-cols-3">

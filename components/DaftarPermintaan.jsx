@@ -5,6 +5,7 @@ import Link from "next/link";
 import LabelStatus from "@/components/LabelStatus";
 import Tombol from "@/components/Tombol";
 import { LABEL_METODE, LABEL_SUMBER, LABEL_STATUS, STATUS, formatTanggal } from "@/lib/permintaan";
+import KeadaanKosong from "@/components/KeadaanKosong";
 
 const JEDA_KETIK = 200; // ms
 
@@ -98,7 +99,14 @@ export default function DaftarPermintaan({ daftar, statusAwal = "", qAwal = "" }
   ];
 
   if (daftar.length === 0) {
-    return <p className="rounded-2xl bg-permukaan px-4 py-6 text-teks">Belum ada permintaan servis.</p>;
+    return (
+      <KeadaanKosong
+        ikon="kotak-masuk"
+        judul="Belum ada permintaan"
+        pesan="Permintaan dari website atau yang Anda catat akan muncul di sini."
+        aksi={<Tombol href="/admin/permintaan/baru">Catat permintaan</Tombol>}
+      />
+    );
   }
 
   return (
@@ -172,12 +180,16 @@ export default function DaftarPermintaan({ daftar, statusAwal = "", qAwal = "" }
       </p>
 
       {hasil.length === 0 ? (
-        <div className="flex animate-pudar flex-col items-start gap-3 rounded-2xl bg-permukaan px-4 py-6">
-          <p className="text-teks">Tidak ada permintaan yang cocok.</p>
-          <Tombol href="/admin/permintaan" varian="garis" onClick={reset}>
-            Reset
-          </Tombol>
-        </div>
+        <KeadaanKosong
+          ikon="cari"
+          judul="Tidak ada permintaan yang cocok"
+          pesan="Coba kata lain atau pilih status lain."
+          aksi={
+            <Tombol href="/admin/permintaan" varian="garis" onClick={reset}>
+              Reset
+            </Tombol>
+          }
+        />
       ) : (
         // key berganti saat filter berubah = fade singkat diputar ulang (mati saat reduced motion).
         <div key={sudahDisaring ? `${status}|${kunci}` : "awal"} className={sudahDisaring ? "animate-pudar" : undefined}>
