@@ -609,3 +609,118 @@ form tambah di jendela incognito dialihkan ke login. Layanan uji dihapus
 setelah pengujian.
 
 **Perbaikan:** Tidak ada.
+
+## Catatan untuk bagian berikutnya
+
+Mulai dari sini setiap fitur dikerjakan di branch terpisah, dibuat pull request, direview, lalu di-merge (latihan code review Sesi 12). Prompt ditulis ringkas; isi lengkap perubahan bisa dilihat di pull request yang disebut.
+
+## US-11 Kategori, pencarian, dan Reset (Sesi 11) — PR #1, #12
+
+**Prompt:** *(disusun dengan bantuan Claude)* Tambahkan tombol kategori (Semua, AC, Elektronik besar, Elektronik kecil, Lainnya), kolom cari "Cari layanan, contoh: kulkas", dan tombol Reset di beranda. Filter dan cari bisa digabung, link hasil bisa dibagikan lewat `?kategori=` dan `?q=`, kategori di luar daftar diabaikan, kata kunci maksimal 50 karakter. Hasil kosong menampilkan pesan, tombol WhatsApp, dan Reset. Jangan ubah tabel, RLS, atau admin.
+
+Prompt lanjutan (PR #12): pencarian dengan form GET memuat ulang halaman, jadi ambil semua layanan sekali di server lalu saring di browser; cari saat mengetik (jeda 200 ms); URL diperbarui dengan `history.replaceState` tanpa melompat ke atas; jumlah hasil dalam `aria-live`; form tetap berfungsi tanpa JavaScript.
+
+**Hasil:** Kategori dan pencarian menyaring langsung tanpa muat ulang, bisa digabung, URL bisa dibagikan, Reset mengembalikan semua layanan.
+
+**Perbaikan:**
+- Code review PR #1: tombol "Semua" tidak pernah aktif karena `kategori` bernilai `""`, bukan `null`. Diperbaiki dengan `kategori || null`.
+- Sempat gagal push dari laptop ("Could not read from remote repository"); perbaikan di-commit lewat GitHub web, lalu laptop disamakan dengan `git reset --hard origin/main`.
+- Versi pertama terasa seperti memuat ulang halaman; diganti menjadi penyaringan di browser (PR #12).
+
+## US-29 Upload foto layanan dan validasi file (Sesi 11) — PR #2
+
+**Persiapan (tanpa prompt):** bucket Storage `layanan` dibuat dengan `docs/storage-foto-layanan.sql` (publik untuk dilihat, hanya admin login yang boleh unggah/ganti/hapus, JPEG/PNG/WebP maks. 3 MB).
+
+**Prompt:** *(disusun dengan bantuan Claude)* Buat `lib/upload.js` untuk cek ukuran (maks. 3 MB), tipe (JPEG/PNG/WebP), dan isi asli file dari byte awal. Tambahkan bagian "Foto layanan" di halaman ubah layanan. Server Action `unggahFotoLayanan` memanggil `requireAdmin()`, mengunggah lewat sesi admin (bukan secret key), menyimpan URL ke `foto_url`, menghapus file baru jika simpan gagal, dan menghapus file lama setelah berhasil. Hapus layanan juga menghapus fotonya.
+
+**Hasil:** Foto JPG asli tampil di katalog dan detail. File di atas 3 MB dan PDF yang diganti nama `.jpg` ditolak. Foto tidak tertimpa saat data lain disimpan.
+
+**Perbaikan:** Tidak ada. Catatan review: jika foto unggahan diganti kembali ke ikon lewat form data, file lama masih tersisa di Storage (tidak tampil).
+
+## US-13 PWA (Sesi 12) — PR #3
+
+**Persiapan (tanpa prompt):** ikon PWA dibuat dari logo: versi bulat transparan untuk `any`, versi kotak putih dengan zona aman untuk `maskable`, dan `apple-icon.png`.
+
+**Prompt:** *(disusun dengan bantuan Claude)* Buat `app/manifest.js` (nama, `standalone`, warna tema `#0b2e59`, ikon any dan maskable), service worker `public/sw.js` yang hanya menyimpan ikon dan halaman `/offline`, navigasi network-first dengan cadangan `/offline`, dan tidak pernah menyimpan `/admin`, `/ajukan`, data katalog, Server Action, atau permintaan selain GET.
+
+**Hasil:** Aplikasi bisa dipasang di HP dan laptop. Saat offline muncul halaman offline dengan nomor WhatsApp.
+
+**Perbaikan:**
+- Halaman offline tampil tanpa CSS dan logo karena file pendukung tidak di-cache. Diperbaiki: file `/_next/static/` disimpan dengan cache-first, logo dan ikon disimpan saat install, versi cache dinaikkan. Diuji dengan `npm run build` + `npm start -- -p 3002`.
+- Code review: service worker juga aktif saat `npm run dev` sehingga file lama bisa tertahan di cache. Diperbaiki: service worker hanya didaftarkan di production.
+
+## US-14 AI draf deskripsi layanan (Sesi 12) — PR #4
+
+**Prompt:** *(disusun dengan bantuan Claude)* Server Action `buatDrafDeskripsi` di `app/admin/ai-actions.js` memanggil `requireAdmin()`, memvalidasi nama dan kategori, lalu memanggil Gemini REST API dari server dengan kunci di environment dan batas waktu 15 detik. Instruksi ke Gemini: 2–3 kalimat, hanya fakta Berkah Tehnik, tanpa harga, lama pengerjaan, angka garansi, atau janji lain. Draf hanya mengisi kolom deskripsi dan baru tersimpan saat admin menekan Simpan. Pesan jelas untuk kunci kosong, timeout, dan kuota habis (429).
+
+**Hasil:** Draf muncul di kolom deskripsi dan bisa diedit. Nama kosong ditolak. Tab Network browser tidak menampilkan permintaan ke Gemini.
+
+**Perbaikan:**
+- Error 404 dari Gemini karena model default `gemini-2.5-flash` sudah tidak tersedia. Diganti `gemini-3.5-flash-lite` lewat `GEMINI_MODEL`.
+- Draf pertama menulis "kategori elektronik besar" dan klaim "berpengalaman/profesional". Instruksi diperketat, parameter `temperature` yang sudah deprecated dihapus.
+
+## Otomasi teks promo WhatsApp (Sesi 12) — PR #5
+
+**Prompt:** *(disusun dengan bantuan Claude)* Pemicu: deskripsi layanan sudah disimpan. Aturan: `lib/promo.js` menyusun teks tetap dari nama, deskripsi, keterangan harga, wilayah, link detail, dan link WhatsApp, tanpa memanggil AI. Hasil: textarea yang bisa diedit, tombol Salin teks, dan Bagikan ke WhatsApp; tidak mengirim otomatis.
+
+**Hasil:** Teks promo muncul di halaman ubah layanan, ikut berubah saat deskripsi disimpan, bisa disalin dan dibagikan.
+
+**Perbaikan:** Tidak ada. Catatan pemakaian: buat teks promo dari link Vercel, karena link detail mengikuti alamat yang sedang dibuka.
+
+## Tampilan baru: beranda, detail, dan form (PR #6, #7, #8)
+
+**Prompt:** *(disusun dengan bantuan Claude)* Tiga prompt berurutan memakai acuan `docs/referensi-desain/beranda.html` (dibuat dengan bantuan Claude): (1) lebar penuh, komponen `Wadah`, navbar sticky, footer 3 kolom, tombol WhatsApp melayang, token warna dan animasi CSS dengan reduced motion; (2) beranda: hero biru tua dengan ilustrasi AC, pita keunggulan, layanan, cara kerja, wilayah, ajakan penutup, tanpa mengubah logika data; (3) detail layanan dan Ajukan servis dengan pita judul. Font Plus Jakarta Sans dipindah ke `next/font/google` (PR #8).
+
+**Hasil:** Tampilan tidak lagi seperti template; animasi halus dan mati saat reduced motion; logika filter dan data tidak berubah.
+
+**Perbaikan:** Poin font di prompt pertama terlewat oleh AI, lalu dikerjakan di PR #8. Logo navbar masih kotak, diganti versi bulat transparan.
+
+## US-30 Desain admin dan Ringkasan — PR #9
+
+**Prompt:** *(disusun dengan bantuan Claude)* (1) Sembunyikan header/footer publik di `/admin`; bilah atas biru tua; menu Ringkasan, Permintaan (badge jumlah menunggu), Layanan, Ganti password; menu bawah di HP; daftar layanan sebagai kartu di HP. (2) Halaman `/admin/ringkasan`: kartu jumlah per status (dihitung dengan count di database), selesai bulan ini (WIB), 5 permintaan menunggu terbaru, tombol cepat; login diarahkan ke Ringkasan.
+
+**Hasil:** Admin rapi di HP dan desktop, pemilik langsung melihat permintaan yang perlu ditangani.
+
+**Perbaikan:** Tidak ada.
+
+## Nomor permintaan dan kabar status — PR #10
+
+**Persiapan (tanpa prompt):** kolom `kode` ditambahkan dengan `docs/kode-permintaan.sql` (format `BT-XXXXXX`, unik, dibuat otomatis untuk data lama dan catatan manual). Diuji di database lokal: pengunjung tetap hanya bisa INSERT dan tidak bisa membaca.
+
+**Prompt:** *(disusun dengan bantuan Claude)* Server membuat kode dengan `crypto` dan ikut menyimpannya (insert tanpa `.select()`, coba ulang sekali jika bentrok). Pesan berhasil menampilkan nomor permintaan dan tombol kirim ringkasan ke WhatsApp toko. Admin menampilkan kode di daftar, detail, dan Ringkasan, serta tombol "Kabari pelanggan via WhatsApp" dengan pesan sesuai status dan catatan yang sudah disimpan.
+
+**Hasil:** Pelanggan mendapat nomor permintaan; pemilik bisa mengabari perkembangan dengan satu tombol.
+
+**Perbaikan:** Tidak ada. Alasan desain: pelacakan status mandiri oleh pelanggan sengaja ditunda (di luar PRD) agar data pelanggan tidak bisa dibaca publik.
+
+## Notifikasi toast dan dialog konfirmasi — PR #11
+
+**Prompt:** *(disusun dengan bantuan Claude)* Buat sistem toast sendiri (tanpa paket) di `components/Toast.jsx`: berhasil hilang 4 detik, gagal bertahan, maksimal 3, `role="status"`/`role="alert"`. Error per kolom tetap di bawah kolom. Toast setelah redirect lewat `?notif=<kunci>` yang hanya memetakan kunci tetap di `lib/notifikasi.js`. Ganti `window.confirm` dengan `DialogKonfirmasi`. Ajukan servis berhasil memakai kartu sukses besar.
+
+**Hasil:** Pesan berhasil/gagal tampil sebagai toast; `?notif=<script>` tidak menampilkan apa pun; hapus layanan lewat dialog modal.
+
+**Perbaikan:** Tidak ada.
+
+## US-K2 lanjutan: filter dan pencarian instan permintaan — PR #13
+
+**Prompt:** *(disusun dengan bantuan Claude)* Daftar permintaan admin mengambil maksimal 500 data terbaru lewat sesi admin, lalu menyaring status dan pencarian (nama, nomor BT-, nomor WhatsApp dengan awalan 0/62/+62 dianggap sama) di browser tanpa muat ulang. Tombol status menampilkan jumlah; URL diperbarui tanpa melompat.
+
+**Hasil:** Filter dan pencarian permintaan instan; kartu di Ringkasan tetap membuka daftar yang sudah tersaring.
+
+**Perbaikan:** Commit sempat dibuat setelah PR #12 di-merge sehingga tidak ikut masuk `main`; dibuat PR baru (#13) dari branch yang sama.
+
+## Tampilan kosong dan lihat password — PR #14
+
+**Prompt:** *(disusun dengan bantuan Claude)* Komponen `KeadaanKosong` (ikon, judul, pesan, aksi; varian kosong dan gagal) untuk semua pesan kosong dan gagal. Komponen `InputPassword` dengan tombol mata (`aria-label`, `aria-pressed`, tidak mengirim form) untuk login dan ganti password.
+
+**Hasil:** Data kosong, hasil filter kosong, dan gagal memuat tampil berbeda dan jelas; password bisa dilihat atau disembunyikan.
+
+**Perbaikan:** Tidak ada.
+
+## Konfirmasi keluar dan Laporan — PR #15
+
+**Prompt:** *(disusun dengan bantuan Claude)* (1) Tombol Keluar membuka `DialogKonfirmasi`, setelah keluar muncul toast "Anda sudah keluar." (2) Halaman `/admin/laporan`: periode per bulan (WIB) atau semua, ringkasan per status/layanan/metode/sumber, unduh CSV (`app/admin/laporan/unduh/route.js` dengan `requireAdmin()`, pemisah `;`, BOM UTF-8, pencegahan rumus berbahaya di Excel, `Cache-Control: no-store`), dan cetak/simpan PDF.
+
+**Hasil:** Pemilik bisa melihat ringkasan bulanan, mengunduh data ke Excel, dan mencetak laporan. Unduh laporan di jendela incognito dialihkan ke login.
+
+**Perbaikan:** Tidak ada.
