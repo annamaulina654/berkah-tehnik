@@ -1,6 +1,10 @@
-# Panduan Tampilan
+# Panduan Tampilan — Berkah Tehnik
 
-Ikuti panduan ini setiap kali membuat atau mengubah tampilan, supaya semua halaman terlihat konsisten. Untuk menyesuaikan dengan usahamu, ganti nilai warna di `app/globals.css` (bagian `@theme`) dan isi `lib/toko.js`.
+Panduan tampilan katalog layanan servis Berkah Tehnik (pasang dan servis AC serta elektronik rumah tangga, Bangkalan dan Surabaya). Ikuti panduan ini setiap kali membuat atau mengubah tampilan, supaya semua halaman konsisten. Nilai warna ada di `app/globals.css` (bagian `@theme`); identitas toko ada di `lib/toko.js`.
+
+- Aplikasi: https://berkah-tehnik-z1lp.vercel.app
+- Acuan visual beranda: `docs/referensi-desain/beranda.html`, `pratinjau-desktop.png`, `pratinjau-hp.png`
+- Kesan yang dituju: **rapi, sejuk, bisa dipercaya** — seperti teknisi yang datang tepat waktu dan bekerja bersih.
 
 ## Warna
 
@@ -26,10 +30,19 @@ Pakai sebagai kelas Tailwind, misalnya `bg-utama`, `text-teks-lembut`, `border-g
 
 ## Huruf
 
-- Satu jenis huruf: Plus Jakarta Sans.
-- Judul halaman: `text-2xl` sampai `text-5xl`, `font-extrabold`.
-- Teks biasa: ukuran bawaan, panjang baris maksimal sekitar 70 karakter (`max-w-prose`).
-- Tulisan memakai huruf kecil biasa (sentence case), bukan HURUF BESAR semua.
+- Satu jenis huruf: **Plus Jakarta Sans** (buatan desainer Indonesia), dimuat dengan `next/font/google` di `app/layout.jsx` sehingga di-host sendiri, tanpa teks melompat, dan tetap tampil saat offline.
+- Tulisan memakai huruf kecil biasa (sentence case), bukan HURUF BESAR semua. Pengecualian: label kecil di atas judul bagian.
+- Panjang baris teks biasa maksimal sekitar 70 karakter (`max-w-prose`).
+
+| Peran | Ukuran (desktop / HP) | Ketebalan | Lainnya |
+| --- | --- | --- | --- |
+| Judul hero (H1) | 54 px / 32 px | 800 | letter-spacing -0.025em, line-height 1.08 |
+| Judul bagian (H2) | 38 px / 28 px | 800 | letter-spacing -0.02em, line-height 1.15 |
+| Judul kartu (H3) | 16–18 px | 800 | |
+| Label di atas judul | 13 px | 800 | huruf kapital, letter-spacing 0.12em, warna `harga` |
+| Teks isi | 15–18 px | 400–500 | line-height 1.55 |
+| Tombol | 14–15 px | 700 | |
+| Keterangan kecil | 12–13 px | 500 | warna `teks-lembut` |
 
 ## Komponen
 
@@ -44,10 +57,18 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 | `DialogKonfirmasi` | Dialog modal untuk aksi berbahaya (misalnya hapus) |
 | `MunculSaatScroll` | Pembungkus agar konten muncul halus saat pertama masuk layar |
 | `Input` | Kolom isian beserta label, termasuk textarea |
-| `KartuProduk` | Kartu di katalog |
-| `TabelProduk` | Daftar produk di halaman admin |
-| `FormProduk` | Form tambah dan ubah produk |
-| `NavAdmin` | Menu di halaman admin |
+| `InputPassword` | Kolom password dengan tombol lihat/sembunyikan |
+| `KatalogLayanan` | Filter kategori, pencarian instan, dan grid kartu layanan di beranda |
+| `KartuProduk` | Kartu layanan horizontal (gambar 76 px, pill kategori, label harga, panah) |
+| `LabelHarga` | Keterangan harga: "Mulai Rp…" jika harga > 0, selain itu "Harga menyesuaikan kerusakan" |
+| `LabelStatus` | Pill warna status permintaan |
+| `KeadaanKosong` | Tampilan kosong/gagal berikon dengan judul, pesan, dan aksi |
+| `PitaJudul` | Pita judul biru tua lebar penuh dengan breadcrumb (detail layanan, Ajukan servis) |
+| `TabelProduk` | Daftar layanan di admin (kartu di HP, tabel di desktop) |
+| `FormProduk` | Form tambah dan ubah layanan, termasuk tombol AI draf deskripsi |
+| `DaftarPermintaan` | Daftar permintaan admin dengan filter status dan pencarian instan |
+| `KerangkaAdmin` / `NavAdmin` | Bilah atas admin dan menu (tab di desktop, menu bawah di HP) |
+| `TombolKeluar` | Tombol Keluar admin dengan dialog konfirmasi |
 
 ## Tata letak
 
@@ -58,6 +79,38 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 
 - Header menempel di atas (sticky), latar putih semi transparan dengan blur dan garis bawah tipis: logo, nama toko, menu (Layanan, Cara Kerja, Wilayah, Kontak), dan tombol hijau "Chat WhatsApp". Di bawah 1024 px menu disembunyikan; di HP tombol WhatsApp hanya ikon.
 - Footer berlatar `utama-gelap` dengan `id="kontak"`: tiga kolom di desktop (identitas, kontak, tautan), dua di tablet, satu di HP.
+
+## Logo dan ikon
+
+- Logo: `public/logo-berkah-tehnik.png`, bulat dengan sudut transparan, warna asli hitam-abu di dalam lingkaran putih. Jangan diubah warnanya atau diberi latar kotak.
+- Ukuran logo di header 42–44 px; di footer diberi latar lingkaran putih.
+- Ikon aplikasi (PWA): `public/icons/` — versi bulat untuk `any`, versi kotak putih dengan zona aman 80% untuk `maskable`; `app/apple-icon.png` kotak putih.
+- Ikon antarmuka memakai SVG inline bergaris (stroke 1.75–2.4, ujung membulat), tanpa paket ikon.
+- Ikon layanan sementara di `public/layanan/*.svg` (latar `aksen-lembut`, garis `utama`); diganti foto asli lewat admin bila tersedia.
+
+## Label status permintaan
+
+| Status | Label | Warna |
+| --- | --- | --- |
+| `menunggu` | Menunggu Konfirmasi | kuning (amber) |
+| `dikonfirmasi` | Dikonfirmasi | biru |
+| `dijadwalkan` | Dijadwalkan | turquoise (`harga-latar` / `harga`) |
+| `dikerjakan` | Dalam Pengerjaan | ungu |
+| `selesai` | Selesai | hijau |
+| `dibatalkan` | Dibatalkan | abu-abu |
+
+## Tampilan kosong dan gagal
+
+- Jangan hanya menulis teks "Belum ada data". Pakai `KeadaanKosong`: lingkaran berikon, judul tebal, pesan singkat, dan satu aksi yang membantu (Reset, Tambah layanan, Catat permintaan).
+- Kosong karena belum ada data, kosong karena filter tidak cocok, dan gagal memuat harus berbeda. Gagal memakai varian merah, `role="alert"`, dan tombol "Muat ulang".
+
+## Halaman admin
+
+- Header, footer, dan tombol WhatsApp melayang publik tidak tampil di `/admin`.
+- Bilah atas biru tua: logo, "Admin Berkah Tehnik", tautan "Lihat situs", tombol Keluar (dengan konfirmasi).
+- Menu: Ringkasan, Permintaan (dengan badge jumlah menunggu), Layanan, Laporan, Ganti password. Di HP menjadi menu tetap di bawah layar; beri ruang bawah agar konten tidak tertutup.
+- Latar isi abu muda (`permukaan`), konten dalam kartu putih sudut 16–20 px.
+- Tampilan cetak laporan (`@media print`) hanya berisi kop, ringkasan, dan tabel, hitam di atas putih.
 
 ## Gerak (motion)
 
@@ -104,5 +157,7 @@ Pakai toast dari `useToast()` untuk pesan berhasil atau gagal umum. Jangan menul
 ## Bahasa
 
 - Gunakan bahasa Indonesia yang singkat dan jelas.
-- Label tombol menyebut aksinya: "Simpan produk", bukan "Submit".
+- Label tombol menyebut aksinya: "Simpan layanan", bukan "Submit".
+- Di tampilan untuk pengguna, pakai kata "layanan", bukan "produk" (tabel database tetap bernama `produk`).
+- Jangan menulis klaim yang tidak disepakati pemilik (misalnya "berpengalaman", "termurah", angka harga atau lama garansi).
 - Pesan error menjelaskan apa yang salah dan cara memperbaikinya.
