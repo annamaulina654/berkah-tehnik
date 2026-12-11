@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referensi desain beranda — Berkah Tehnik</title>
+<!--
+  REFERENSI DESAIN BERANDA BERKAH TEHNIK
+  File ini hanya acuan tampilan (statis). Terapkan ke Next.js + Tailwind:
+  - Data layanan tetap dari database (tabel produk); 9 kartu di sini hanya contoh.
+  - Pencarian, tombol kategori, dan Reset tetap memakai logika yang sudah ada.
+  - Gambar layanan = produk.foto_url (ikon di /layanan/*.svg atau foto unggahan).
+  - Warna sama dengan token di app/globals.css.
+-->
+<style>
+  :root{
+    --utama:#0b2e59; --utama-gelap:#071f3d; --utama-terang:#12407a;
+    --aksen:#14b8c4; --aksen-lembut:#e6f7f8;
+    --teks:#1e293b; --lembut:#64748b; --garis:#e2e8f0; --permukaan:#f1f5f9;
+    --wa:#25d366; --wa-gelap:#128c4a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);background:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .wadah{max-width:1200px;margin:0 auto;padding:0 24px}
+  .tombol{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;font-size:15px;transition:transform .2s,box-shadow .2s,background .2s}
+  .tombol:hover{transform:translateY(-2px)}
+  .t-aksen{background:var(--aksen);color:var(--utama-gelap);box-shadow:0 8px 20px -8px rgba(20,184,196,.7)}
+  .t-garis-putih{border:1.5px solid rgba(255,255,255,.45);color:#fff}
+  .t-garis-putih:hover{background:rgba(255,255,255,.08)}
+  .t-wa{background:var(--wa);color:#fff}
+  .t-utama{background:var(--utama);color:#fff}
+  .ikon{width:20px;height:20px;flex-shrink:0}
+
+  /* NAVBAR */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--garis)}
+  .nav .wadah{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+  .merek{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--utama);letter-spacing:-.01em}
+  .merek img{width:42px;height:42px}
+  .merek small{display:block;font-size:11.5px;font-weight:600;color:var(--lembut);letter-spacing:0}
+  .menu{display:flex;gap:30px;font-size:15px;font-weight:600;color:#334155}
+  .menu a:hover{color:var(--utama)}
+  .nav .t-wa{min-height:42px;padding:0 16px;font-size:14px}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% 10%,#16508f 0%,transparent 60%),linear-gradient(135deg,var(--utama) 0%,var(--utama-gelap) 100%);color:#fff;padding:80px 0 130px}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+  .hero .wadah{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  .lencana{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(20,184,196,.15);border:1px solid rgba(20,184,196,.4);color:#8ae6ec;font-size:13px;font-weight:700}
+  .titik{width:8px;height:8px;border-radius:50%;background:var(--aksen);box-shadow:0 0 0 4px rgba(20,184,196,.25)}
+  .hero h1{margin:20px 0 18px;font-size:54px;line-height:1.08;font-weight:800;letter-spacing:-.025em}
+  .hero h1 span{color:var(--aksen)}
+  .hero p.sub{font-size:18px;color:#c7d4e6;max-width:520px}
+  .aksi{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+  .jaminan{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;font-size:14px;color:#c7d4e6;font-weight:600}
+  .jaminan div{display:flex;align-items:center;gap:8px}
+  .jaminan svg{color:var(--aksen)}
+
+  .ilustrasi{position:relative;aspect-ratio:1/0.92;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+  .roda{position:absolute;right:-60px;top:-60px;width:260px;opacity:.09;animation:putar 30s linear infinite}
+  .unit-ac{width:72%;background:#fff;border-radius:22px;padding:26px 26px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+  .unit-ac .badan{height:84px;border-radius:14px;background:linear-gradient(#f8fafc,#e9eef5);border:1px solid #dbe3ee;position:relative}
+  .unit-ac .badan::after{content:"";position:absolute;left:18px;right:18px;bottom:16px;height:5px;border-radius:3px;background:#cfd9e6}
+  .unit-ac .lampu{position:absolute;right:18px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--aksen);box-shadow:0 0 0 4px rgba(20,184,196,.2)}
+  .angin{display:flex;flex-direction:column;gap:10px;margin:18px 10px 0}
+  .angin i{display:block;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--aksen),rgba(20,184,196,0));animation:hembus 2.8s ease-in-out infinite}
+  .angin i:nth-child(2){width:80%;animation-delay:.3s}.angin i:nth-child(3){width:60%;animation-delay:.6s}
+  .kartu-apung{position:absolute;display:flex;align-items:center;gap:12px;background:#fff;color:var(--teks);border-radius:16px;padding:12px 16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45);font-size:13.5px;font-weight:700;animation:apung 5s ease-in-out infinite}
+  .kartu-apung small{display:block;font-weight:500;color:var(--lembut);font-size:12px}
+  .kartu-apung .bulat{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--aksen-lembut);color:var(--utama)}
+  .apung-1{left:-28px;bottom:54px}
+  .apung-2{right:-20px;top:40px;animation-delay:1.2s}
+
+  /* PITA KEUNGGULAN */
+  .pita{position:relative;z-index:2;margin-top:-62px}
+  .pita .isi{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:22px;box-shadow:0 24px 60px -24px rgba(11,46,89,.35);border:1px solid var(--garis)}
+  .pita .item{display:flex;gap:14px;padding:26px 24px}
+  .pita .item+.item{border-left:1px solid var(--garis)}
+  .pita .ik{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--aksen-lembut);color:var(--utama)}
+  .pita b{display:block;font-size:15px}
+  .pita span{font-size:13.5px;color:var(--lembut)}
+
+  /* JUDUL BAGIAN */
+  section.bagian{padding:96px 0}
+  .kepala{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:36px}
+  .label{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--aksen)}
+  .kepala h2,.tengah h2{font-size:38px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-top:8px}
+  .kepala p,.tengah p{color:var(--lembut);margin-top:10px;max-width:520px}
+  .tengah{text-align:center;max-width:620px;margin:0 auto 48px}
+  .tengah p{margin-left:auto;margin-right:auto}
+
+  /* LAYANAN */
+  .layanan{background:var(--permukaan)}
+  .alat{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:28px}
+  .cari{flex:1 1 320px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--garis);border-radius:14px;padding:0 6px 0 16px;height:52px}
+  .cari input{flex:1;border:0;outline:0;font:inherit;font-size:15px;background:transparent}
+  .cari button{height:40px;padding:0 18px;border:0;border-radius:10px;background:var(--utama);color:#fff;font:inherit;font-weight:700}
+  .chip{white-space:nowrap;flex-shrink:0;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--garis);background:#fff;font-size:14px;font-weight:700;color:#334155;display:inline-flex;align-items:center}
+  .chip.aktif{background:var(--utama);border-color:var(--utama);color:#fff}
+  .grid-layanan{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .kartu{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--garis);border-radius:20px;padding:16px;transition:transform .25s,box-shadow .25s,border-color .25s}
+  .kartu:hover{transform:translateY(-4px);box-shadow:0 20px 40px -20px rgba(11,46,89,.35);border-color:#c9e9ec}
+  .kartu img{width:76px;height:76px;border-radius:16px;object-fit:cover;flex-shrink:0;transition:transform .25s}
+  .kartu:hover img{transform:scale(1.06)}
+  .kartu .kat{display:inline-block;font-size:11.5px;font-weight:700;color:#0e6f78;background:var(--aksen-lembut);padding:3px 10px;border-radius:999px}
+  .kartu h3{font-size:16.5px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em}
+  .kartu .harga{font-size:13px;color:var(--lembut)}
+  .kartu .panah{margin-left:auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--permukaan);color:var(--utama);flex-shrink:0;transition:background .25s,color .25s}
+  .kartu:hover .panah{background:var(--utama);color:#fff}
+
+  /* CARA KERJA */
+  .langkah{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative}
+  .langkah::before{content:"";position:absolute;top:34px;left:16%;right:16%;border-top:2px dashed #cbd5e1}
+  .step{position:relative;text-align:center;padding:0 12px}
+  .nomor{width:68px;height:68px;margin:0 auto 20px;border-radius:50%;background:#fff;border:2px solid var(--aksen);color:var(--utama);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px #fff}
+  .step.utama .nomor{background:var(--utama);color:#fff;border-color:var(--utama)}
+  .step h3{font-size:18px;font-weight:800;margin-bottom:6px}
+  .step p{color:var(--lembut);font-size:15px}
+
+  /* WILAYAH */
+  .wilayah{background:var(--permukaan)}
+  .dua{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .kota{display:grid;gap:14px;margin-top:28px}
+  .kota > div{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--garis);border-radius:16px;padding:16px 18px}
+  .kota .pin{width:42px;height:42px;border-radius:12px;background:var(--aksen-lembut);color:var(--utama);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .kota b{display:block}
+  .kota span{color:var(--lembut);font-size:14px}
+  .metode{background:var(--utama);color:#fff;border-radius:24px;padding:34px;position:relative;overflow:hidden}
+  .metode h3{font-size:22px;font-weight:800;margin-bottom:18px}
+  .metode li{list-style:none;display:flex;gap:12px;padding:14px 0;border-top:1px solid rgba(255,255,255,.12);color:#d6e1ef}
+  .metode li b{color:#fff;display:block}
+  .metode svg{color:var(--aksen);flex-shrink:0;margin-top:2px}
+
+  /* CTA */
+  .cta{padding:0 0 96px}
+  .cta .kotak{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(120deg,var(--utama) 0%,#0f3e74 100%);color:#fff;padding:56px;display:flex;justify-content:space-between;align-items:center;gap:32px}
+  .cta .kotak::after{content:"";position:absolute;right:-80px;bottom:-120px;width:340px;height:340px;border-radius:50%;background:radial-gradient(rgba(20,184,196,.35),transparent 65%)}
+  .cta h2{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .cta p{color:#c7d4e6;margin-top:10px}
+  .cta .aksi{margin-top:0;position:relative;z-index:1;flex-shrink:0}
+
+  /* FOOTER */
+  footer{background:var(--utama-gelap);color:#a9b8cc;padding:64px 0 28px;font-size:14.5px}
+  .kolom{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+  footer .merek{color:#fff}
+  footer .merek img{background:#fff;border-radius:50%}
+  footer h4{color:#fff;font-size:15px;margin-bottom:14px}
+  footer li{list-style:none;margin-bottom:10px}
+  footer a:hover{color:#fff}
+  .bawah{border-top:1px solid rgba(255,255,255,.1);margin-top:44px;padding-top:22px;display:flex;justify-content:space-between;font-size:13px}
+
+  /* TOMBOL WA MELAYANG */
+  .wa-apung{position:fixed;right:22px;bottom:22px;z-index:60;width:58px;height:58px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px -8px rgba(18,140,74,.7)}
+  .wa-apung::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--wa);animation:denyut 2.4s ease-out infinite}
+
+  /* MOTION */
+  @keyframes putar{to{transform:rotate(360deg)}}
+  @keyframes hembus{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(10px);opacity:1}}
+  @keyframes apung{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes denyut{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* RESPONSIF */
+  @media (max-width:960px){
+    .menu{display:none}
+    .hero{padding:48px 0 110px}
+    .hero .wadah,.dua{grid-template-columns:1fr;gap:40px}
+    .hero h1{font-size:38px}
+    .ilustrasi{max-width:440px;margin:0 auto;width:100%}
+    .pita .isi{grid-template-columns:1fr 1fr}
+    .pita .item:nth-child(3){border-left:0}
+    .pita .item:nth-child(n+3){border-top:1px solid var(--garis)}
+    .grid-layanan{grid-template-columns:1fr 1fr}
+    .kolom{grid-template-columns:1fr 1fr}
+    .cta .kotak{flex-direction:column;align-items:flex-start;padding:40px 28px}
+  }
+  @media (max-width:640px){
+    .wadah{padding:0 18px}
+    .nav .wadah{height:64px}
+    .merek small{display:none}
+    .nav .t-wa span{display:none}
+    .nav .t-wa{width:42px;padding:0}
+    .hero h1{font-size:32px}
+    .hero p.sub{font-size:16px}
+    .aksi .tombol{flex:1 1 100%}
+    .apung-1{left:8px;bottom:18px}.apung-2{right:8px;top:16px}
+    .kartu-apung{padding:10px 12px;font-size:12.5px}.kartu-apung .bulat{width:32px;height:32px}
+    .pita .isi{grid-template-columns:1fr}
+    .pita .item+.item{border-left:0;border-top:1px solid var(--garis)}
+    .pita .item{padding:18px 20px}
+    section.bagian{padding:64px 0}
+    .kepala{flex-direction:column;align-items:flex-start}
+    .kepala h2,.tengah h2{font-size:28px}
+    .alat .cari{flex:1 1 100%;min-width:0}
+    .cari input{min-width:0}
+    .alat-chip{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:-12px 0 24px;padding-bottom:4px}
+    .grid-layanan{grid-template-columns:1fr}
+    .langkah{grid-template-columns:1fr;gap:32px}
+    .langkah::before{display:none}
+    .kolom{grid-template-columns:1fr}
+    .bawah{flex-direction:column;gap:6px}
+    .cta h2{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. NAVBAR (sticky) -->
+<header class="nav">
+  <div class="wadah">
+    <a class="merek" href="#">
+      <img src="logo-berkah-tehnik.png" alt="Logo Berkah Tehnik">
+      <div>Berkah Tehnik<small>Servis AC &amp; Elektronik</small></div>
+    </a>
+    <nav class="menu">
+      <a href="#layanan">Layanan</a>
+      <a href="#cara-kerja">Cara Kerja</a>
+      <a href="#wilayah">Wilayah</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <a class="tombol t-wa" href="#">
+      <svg class="ikon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>
+      <span>Chat WhatsApp</span>
+    </a>
+  </div>
+</header>
+
+<!-- 2. HERO (lebar penuh, biru tua) -->
+<section class="hero">
+  <div class="wadah">
+    <div>
+      <span class="lencana"><span class="titik"></span>Melayani Bangkalan &amp; Surabaya</span>
+      <h1>Servis AC &amp; Elektronik Rumah Tangga, <span>bisa datang ke rumah</span></h1>
+      <p class="sub">Pasang dan servis AC, kulkas, mesin cuci, hingga peralatan dapur. Ceritakan keluhannya, pemilik Berkah Tehnik akan menghubungi untuk cek dan jadwal.</p>
+      <div class="aksi">
+        <a class="tombol t-aksen" href="#">Ajukan servis
+          <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="tombol t-garis-putih" href="#">Chat WhatsApp</a>
+      </div>
+      <div class="jaminan">
+        <div><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4L19 7"/></svg>Teknisi datang ke lokasi</div>
+        <div><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4L19 7"/></svg>Bisa dibawa ke tempat servis</div>
+        <div><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4L19 7"/></svg>Garansi sesuai kerusakan</div>
+      </div>
+    </div>
+
+    <!-- Ilustrasi: unit AC + garis angin + kartu melayang. Ganti dengan foto asli jika ada. -->
+    <div class="ilustrasi">
+      <svg class="roda" viewBox="0 0 100 100" fill="#fff"><path d="M43 4h14l2 12 8 3 10-7 10 10-7 10 3 8 12 2v14l-12 2-3 8 7 10-10 10-10-7-8 3-2 12H43l-2-12-8-3-10 7-10-10 7-10-3-8-12-2V43l12-2 3-8-7-10 10-10 10 7 8-3Zm7 26a20 20 0 1 0 0 40 20 20 0 0 0 0-40Z"/></svg>
+      <div class="unit-ac">
+        <div class="badan"><span class="lampu"></span></div>
+        <div class="angin"><i></i><i></i><i></i></div>
+      </div>
+      <div class="kartu-apung apung-1">
+        <span class="bulat"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+        <div>Datang ke rumah<small>Sesuai jadwal yang disepakati</small></div>
+      </div>
+      <div class="kartu-apung apung-2">
+        <span class="bulat"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <div>Bergaransi<small>Sesuai jenis kerusakan</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PITA KEUNGGULAN (menumpuk di bawah hero) -->
+<div class="pita">
+  <div class="wadah">
+    <div class="isi">
+      <div class="item"><span class="ik"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg></span><div><b>Datang ke lokasi</b><span>Bangkalan &amp; Surabaya</span></div></div>
+      <div class="item"><span class="ik"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><div><b>Bisa dibawa</b><span>Ke tempat servis</span></div></div>
+      <div class="item"><span class="ik"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg></span><div><b>Konsultasi dulu</b><span>Ceritakan keluhannya</span></div></div>
+      <div class="item"><span class="ik"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b>Bergaransi</b><span>Sesuai jenis kerusakan</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. LAYANAN (latar abu muda) -->
+<section class="bagian layanan" id="layanan" style="margin-top:-40px;padding-top:136px">
+  <div class="wadah">
+    <div class="kepala">
+      <div>
+        <div class="label">Layanan kami</div>
+        <h2>Barang apa yang perlu diservis?</h2>
+        <p>Pilih kategori atau cari layanan. Harga menyesuaikan kerusakan dan dicek dulu oleh teknisi.</p>
+      </div>
+    </div>
+    <div class="alat">
+      <form class="cari" onsubmit="return false">
+        <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input placeholder="Cari layanan, contoh: kulkas">
+        <button>Cari</button>
+      </form>
+    </div>
+    <div class="alat alat-chip">
+      <a class="chip aktif">Semua</a><a class="chip">AC</a><a class="chip">Elektronik besar</a><a class="chip">Elektronik kecil</a><a class="chip">Lainnya</a>
+    </div>
+
+    <div class="grid-layanan">
+      <a class="kartu" href="#"><img src="layanan/ac.svg" alt=""><div><span class="kat">AC</span><h3>Pemasangan AC</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/ac.svg" alt=""><div><span class="kat">AC</span><h3>Servis AC</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/kulkas.svg" alt=""><div><span class="kat">Elektronik besar</span><h3>Servis Kulkas</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/mesin-cuci.svg" alt=""><div><span class="kat">Elektronik besar</span><h3>Servis Mesin Cuci</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/dispenser.svg" alt=""><div><span class="kat">Elektronik kecil</span><h3>Servis Dispenser</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/magic-com.svg" alt=""><div><span class="kat">Elektronik kecil</span><h3>Servis Magic Com</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/blender.svg" alt=""><div><span class="kat">Elektronik kecil</span><h3>Servis Blender</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/kipas.svg" alt=""><div><span class="kat">Elektronik kecil</span><h3>Servis Kipas Angin</h3><div class="harga">Harga menyesuaikan kerusakan</div></div><span class="panah">›</span></a>
+      <a class="kartu" href="#"><img src="layanan/lainnya.svg" alt=""><div><span class="kat">Lainnya</span><h3>Servis Elektronik Lainnya</h3><div class="harga">Kecuali televisi</div></div><span class="panah">›</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. CARA KERJA (putih) -->
+<section class="bagian" id="cara-kerja">
+  <div class="wadah">
+    <div class="tengah">
+      <div class="label">Cara kerja</div>
+      <h2>Tiga langkah, tanpa ribet</h2>
+      <p>Ajukan dari website atau langsung chat. Jadwal dan harga dibicarakan dulu bersama pemilik.</p>
+    </div>
+    <div class="langkah">
+      <div class="step utama"><div class="nomor">1</div><h3>Ajukan atau chat</h3><p>Isi formulir Ajukan servis atau kirim pesan WhatsApp berisi keluhan barang.</p></div>
+      <div class="step"><div class="nomor">2</div><h3>Pemilik menghubungi</h3><p>Keluhan dicek, lalu jadwal dan cara pelayanan disepakati bersama.</p></div>
+      <div class="step"><div class="nomor">3</div><h3>Barang diperbaiki</h3><p>Teknisi datang ke lokasi, atau barang diperbaiki di tempat servis.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. WILAYAH & METODE (abu muda) -->
+<section class="bagian wilayah" id="wilayah">
+  <div class="wadah dua">
+    <div>
+      <div class="label">Wilayah layanan</div>
+      <h2 style="font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:8px">Melayani Bangkalan dan Surabaya</h2>
+      <p style="color:var(--lembut);margin-top:10px;max-width:460px">Tempat servis berada di Labang, Bangkalan. Untuk kunjungan, jadwal disepakati lewat WhatsApp.</p>
+      <div class="kota">
+        <div><span class="pin"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg></span><div><b>Bangkalan</b><span>Kmp. Pangloros, Desa Ba'engas, Kec. Labang</span></div></div>
+        <div><span class="pin"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg></span><div><b>Surabaya</b><span>Kunjungan teknisi sesuai jadwal</span></div></div>
+      </div>
+    </div>
+    <div class="metode">
+      <h3>Pilih cara pelayanan</h3>
+      <ul>
+        <li><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4L19 7"/></svg><div><b>Teknisi datang ke lokasi</b>Cocok untuk AC, kulkas, dan mesin cuci.</div></li>
+        <li><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4L19 7"/></svg><div><b>Barang dibawa ke tempat servis</b>Cocok untuk magic com, blender, dan kipas.</div></li>
+        <li><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4L19 7"/></svg><div><b>Konsultasi dulu</b>Ceritakan kerusakannya, lalu tentukan bersama.</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7. AJAKAN PENUTUP -->
+<section class="cta" style="background:var(--permukaan)">
+  <div class="wadah">
+    <div class="kotak">
+      <div style="position:relative;z-index:1">
+        <h2>Ada barang elektronik yang rusak?</h2>
+        <p>Ceritakan keluhannya sekarang. Pemilik Berkah Tehnik akan menghubungi Anda.</p>
+      </div>
+      <div class="aksi">
+        <a class="tombol t-aksen" href="#">Ajukan servis</a>
+        <a class="tombol t-garis-putih" href="#">Chat WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FOOTER (biru paling gelap) -->
+<footer id="kontak">
+  <div class="wadah">
+    <div class="kolom">
+      <div>
+        <div class="merek"><img src="logo-berkah-tehnik.png" alt=""><div>Berkah Tehnik</div></div>
+        <p style="margin-top:14px;max-width:320px">Pasang &amp; servis AC serta elektronik rumah tangga di Bangkalan dan Surabaya.</p>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <ul><li>WhatsApp 0857-8858-6366</li><li>Kmp. Pangloros, Desa Ba'engas, Kec. Labang, Kab. Bangkalan</li><li>Jadwal kunjungan via WhatsApp</li></ul>
+      </div>
+      <div>
+        <h4>Tautan</h4>
+        <ul><li><a href="#layanan">Layanan</a></li><li><a href="#">Ajukan servis</a></li><li><a href="#">Masuk sebagai admin</a></li></ul>
+      </div>
+    </div>
+    <div class="bawah"><span>© 2026 Berkah Tehnik</span><span>Bangkalan · Surabaya</span></div>
+  </div>
+</footer>
+
+<!-- 9. TOMBOL WHATSAPP MELAYANG -->
+<a class="wa-apung" href="#" aria-label="Chat WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>
+</a>
+
+</body>
+</html>

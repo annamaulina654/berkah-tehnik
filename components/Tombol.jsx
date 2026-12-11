@@ -8,8 +8,10 @@ const gaya = {
 };
 
 const ukuranTombol = {
-  normal: "px-4 py-2.5",
-  kecil: "px-3 py-2",
+  normal: "rounded-lg px-4 py-2.5 text-sm font-semibold",
+  kecil: "rounded-lg px-3 py-2 text-sm font-semibold",
+  // Sama dengan tombol besar di beranda.
+  besar: "min-h-12 rounded-xl px-[22px] text-[15px] font-bold",
 };
 
 export default function Tombol({
@@ -21,7 +23,7 @@ export default function Tombol({
   ...props
 }) {
   // min-h-11 = 44px, ukuran sentuh minimal di HP.
-  const kelas = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-[color,background-color,border-color,box-shadow] duration-200 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-utama ${ukuranTombol[ukuran]} ${gaya[varian]} ${className}`;
+  const kelas = `inline-flex min-h-11 items-center justify-center gap-2 transition-[color,background-color,border-color,box-shadow] duration-200 ease-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-utama ${ukuranTombol[ukuran]} ${gaya[varian]} ${className}`;
 
   if (href) {
     return (

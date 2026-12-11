@@ -14,9 +14,11 @@ Warna mengikuti identitas Berkah Tehnik: biru tua (`utama`) sebagai warna utama,
 | `teks` | `#1e293b` | Teks utama |
 | `teks-lembut` | `#64748b` | Teks pendukung: kategori, keterangan |
 | `utama` | `#0b2e59` | Tombol utama, tautan aktif, nama toko |
-| `utama-gelap` | `#071f3d` | Tombol utama saat disorot |
+| `utama-gelap` | `#071f3d` | Tombol utama saat disorot, latar footer, teks di atas hijau WhatsApp |
+| `utama-terang` | `#12407a` | Gradasi dan sorotan di bagian berlatar biru tua |
 | `aksen` | `#14b8c4` | Hiasan saja: garis aksen, ikon, titik penanda. Jangan untuk teks (kontras di latar putih kurang) |
 | `aksen-lembut` | `#e6f7f8` | Latar lembut untuk sorotan kecil atau badge |
+| `wa` / `wa-gelap` | `#25d366` / `#128c4a` | Tombol WhatsApp. Teks dan ikon di atas `wa` memakai `utama-gelap`, bukan putih (kontras putih di hijau ini terlalu rendah) |
 | `harga` / `harga-latar` | `#0e6f78` / `#d9f4f5` | Label harga |
 | `bahaya` | `#b42318` | Aksi hapus dan pesan error |
 
@@ -36,6 +38,8 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 | Komponen | Fungsi |
 | --- | --- |
 | `Tombol` | Tombol dan tautan berbentuk tombol (varian `utama`, `garis`, `bahaya`; ukuran `normal`, `kecil`). Tinggi minimal 44 px |
+| `Wadah` | Pembatas lebar konten: maksimal 1200 px, jarak tepi 18 px di HP dan 24 px di layar lebar |
+| `TombolWhatsAppMelayang` | Tombol WhatsApp bulat di kanan bawah, tampil di semua halaman kecuali `/admin` |
 | `MunculSaatScroll` | Pembungkus agar konten muncul halus saat pertama masuk layar |
 | `Input` | Kolom isian beserta label, termasuk textarea |
 | `KartuProduk` | Kartu di katalog |
@@ -45,12 +49,13 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 
 ## Tata letak
 
-- Lebar konten maksimal `max-w-5xl`, rata kiri.
-- Katalog: 2 kolom di HP, 3 kolom di layar lebar.
+- `<main>` tidak punya batas lebar. Setiap halaman membungkus isinya dengan `Wadah`; bagian beranda yang lebar penuh hanya membungkus isinya. Halaman admin sudah dibungkus lewat `app/admin/layout.jsx`.
+- Katalog: kartu horizontal, 1 kolom di HP, 2 kolom di tablet, 3 kolom di layar lebar.
+- Label kecil di atas judul bagian memakai `text-harga` (bukan `aksen`, kontrasnya kurang) dan huruf kecil biasa.
 - Selalu cek tampilan di lebar HP (sekitar 390 px).
 
-- Header menempel di atas (sticky), latar putih semi transparan dengan blur dan garis bawah tipis, tombol "Ajukan servis" di kanan.
-- Footer: tiga kolom di desktop (identitas, kontak, tautan), satu kolom di HP.
+- Header menempel di atas (sticky), latar putih semi transparan dengan blur dan garis bawah tipis: logo, nama toko, menu (Layanan, Cara Kerja, Wilayah, Kontak), dan tombol hijau "Chat WhatsApp". Di bawah 1024 px menu disembunyikan; di HP tombol WhatsApp hanya ikon.
+- Footer berlatar `utama-gelap` dengan `id="kontak"`: tiga kolom di desktop (identitas, kontak, tautan), dua di tablet, satu di HP.
 
 ## Gerak (motion)
 
@@ -59,8 +64,10 @@ Gerak dipakai seperlunya, halus, dan tidak mengganggu.
 | Animasi | Kelas | Dipakai untuk |
 | --- | --- | --- |
 | `muncul` | `animate-muncul` atau komponen `MunculSaatScroll` | Fade + geser naik 12 px, 500 ms ease-out. Untuk bagian yang masuk layar |
-| `putar-pelan` | `animate-putar-pelan` | Ikon roda gigi atau logo, satu putaran 6 detik. Hanya saat hover |
-| `hembus` | `animate-hembus` | Garis angin (ilustrasi AC), geser horizontal pelan berulang |
+| `putar` | `animate-putar-pelan` (6 detik) atau `animate-putar` (30 detik) | Ikon roda gigi. Hanya sebagai hiasan |
+| `hembus` | `animate-hembus` | Garis angin (ilustrasi AC), geser horizontal 10 px berulang, 2,8 detik |
+| `apung` | `animate-apung` | Kartu kecil yang melayang naik turun 8 px, 5 detik |
+| `denyut` | `animate-denyut` | Cincin yang membesar dan memudar di tombol WhatsApp melayang, 2,4 detik |
 
 - Transisi hover: 200 ms `ease-out`, hanya warna dan bayangan. Jangan menggeser tata letak.
 - Efek hover memakai varian `hover:` Tailwind, yang otomatis hanya aktif di perangkat yang mendukung hover.

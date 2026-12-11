@@ -1,5 +1,7 @@
 import FormPermintaan from "@/components/FormPermintaan";
 import { buatSupabaseServer } from "@/lib/supabase/server";
+import Wadah from "@/components/Wadah";
+import PitaJudul from "@/components/PitaJudul";
 
 export const metadata = { title: "Ajukan Permintaan Servis" };
 
@@ -29,31 +31,79 @@ export default async function HalamanAjukan({ searchParams }) {
   const layananTerpilih = daftarLayanan.some((l) => String(l.id) === layanan) ? layanan : undefined;
 
   return (
-    <div className="py-8 md:py-12">
-      <div className="max-w-2xl rounded-[20px] border border-garis bg-latar p-5 shadow-sm sm:p-8">
-        <div className="mb-6 border-b border-garis pb-6">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold text-utama">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-aksen" />
-            Formulir servis
-          </p>
-          <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-utama sm:text-3xl">
-            Ajukan permintaan servis
-          </h1>
-          <p className="mt-2 max-w-prose text-teks-lembut">
-            Isi data berikut. Pemilik akan menghubungi lewat WhatsApp untuk cek keluhan dan jadwal.
-            Kolom bertanda * wajib diisi.
-          </p>
+    <div className="bg-permukaan pb-16">
+      <PitaJudul
+        jejak={[{ label: "Beranda", href: "/" }, { label: "Ajukan servis" }]}
+        judul="Ajukan permintaan servis"
+      >
+        <p className="mt-3 max-w-xl text-white/80">
+          Isi data berikut. Pemilik akan menghubungi lewat WhatsApp untuk cek keluhan dan jadwal.
+        </p>
+      </PitaJudul>
+
+      <Wadah className="relative -mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+        <div className="rounded-[20px] border border-garis bg-latar p-5 shadow-[0_24px_60px_-24px_rgb(11_46_89/0.25)] sm:p-8">
+          <p className="mb-6 text-sm text-teks-lembut">Kolom bertanda * wajib diisi.</p>
+          {gagal ? (
+            <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
+              Formulir gagal dimuat. Coba muat ulang halaman atau hubungi kami lewat WhatsApp.
+            </p>
+          ) : daftarLayanan.length === 0 ? (
+            <p className="rounded-2xl bg-permukaan px-4 py-6 text-teks">Belum ada layanan</p>
+          ) : (
+            <FormPermintaan
+              daftarLayanan={daftarLayanan}
+              layananTerpilih={layananTerpilih}
+              ukuranTombol="besar"
+            />
+          )}
         </div>
-        {gagal ? (
-          <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
-            Formulir gagal dimuat. Coba muat ulang halaman atau hubungi kami lewat WhatsApp.
-          </p>
-        ) : daftarLayanan.length === 0 ? (
-          <p className="rounded-2xl bg-permukaan px-4 py-6 text-teks">Belum ada layanan</p>
-        ) : (
-          <FormPermintaan daftarLayanan={daftarLayanan} layananTerpilih={layananTerpilih} />
-        )}
-      </div>
+
+        {/* Di desktop di samping form; di HP tampil di bawah form. */}
+        <aside
+          aria-labelledby="judul-setelah"
+          className="relative overflow-hidden rounded-3xl bg-utama p-6 text-white sm:p-7 lg:sticky lg:top-24"
+        >
+          <h2 id="judul-setelah" className="text-lg font-extrabold">
+            Apa yang terjadi setelah ini?
+          </h2>
+          <ol className="mt-4">
+            {langkahSetelah.map((langkah, i) => (
+              <li key={langkah.judul} className="flex gap-3.5 border-t border-white/10 py-3.5">
+                <span
+                  aria-hidden="true"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-aksen text-sm font-extrabold"
+                >
+                  {i + 1}
+                </span>
+                <div className="text-sm text-white/80">
+                  <p className="font-bold text-white">
+                    <span className="sr-only">Langkah {i + 1}: </span>
+                    {langkah.judul}
+                  </p>
+                  {langkah.teks}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </Wadah>
     </div>
   );
 }
+
+// Sama dengan bagian "Cara kerja" di beranda.
+const langkahSetelah = [
+  {
+    judul: "Ajukan atau chat",
+    teks: "Isi formulir Ajukan servis atau kirim pesan WhatsApp berisi keluhan barang.",
+  },
+  {
+    judul: "Pemilik menghubungi",
+    teks: "Keluhan dicek, lalu jadwal dan cara pelayanan disepakati bersama.",
+  },
+  {
+    judul: "Barang diperbaiki",
+    teks: "Teknisi datang ke lokasi, atau barang diperbaiki di tempat servis.",
+  },
+];

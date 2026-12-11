@@ -1,9 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import TombolWhatsApp from "@/components/TombolWhatsApp";
 import LabelHarga from "@/components/LabelHarga";
 import Tombol from "@/components/Tombol";
 import { buatSupabaseServer } from "@/lib/supabase/server";
+import Wadah from "@/components/Wadah";
+import PitaJudul from "@/components/PitaJudul";
 
 async function ambilLayanan(id) {
   try {
@@ -37,12 +38,14 @@ export default async function HalamanDetailProduk({ params }) {
 
   if (gagal) {
     return (
-      <section className="flex flex-col gap-4 py-8 md:py-12">
-        <TautanKembali />
-        <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
-          Layanan gagal dimuat. Coba muat ulang halaman.
-        </p>
-      </section>
+      <div className="bg-permukaan pb-16">
+        <PitaJudul jejak={jejakDasar} judul="Detail layanan" />
+        <Wadah className="relative -mt-12">
+          <p role="alert" className={`${kelasKartu} px-5 py-6 text-bahaya`}>
+            Layanan gagal dimuat. Coba muat ulang halaman.
+          </p>
+        </Wadah>
+      </div>
     );
   }
 
@@ -51,66 +54,81 @@ export default async function HalamanDetailProduk({ params }) {
   }
 
   return (
-    <article className="flex flex-col gap-6 py-8 md:py-12">
-      <TautanKembali />
-      <div className="grid gap-8 md:grid-cols-2 md:items-start">
-        <img
-          src={produk.foto_url}
-          alt={produk.nama}
-          className="aspect-square w-full rounded-[20px] border border-garis bg-permukaan object-cover shadow-sm"
-        />
-        <div className="flex flex-col gap-4">
-          <p className="self-start rounded-full bg-aksen-lembut px-3 py-1 text-xs font-semibold text-utama">
-            {produk.kategori}
-          </p>
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-utama sm:text-4xl">
-            {produk.nama}
-          </h1>
-          <LabelHarga harga={produk.harga} ukuran="besar" />
-          <p className="max-w-prose leading-relaxed text-teks">{produk.deskripsi}</p>
+    <article className="bg-permukaan pb-16">
+      <PitaJudul jejak={[...jejakDasar, { label: produk.nama }]} judul={produk.nama}>
+        <p className="mt-4 inline-flex rounded-full border border-aksen/40 bg-aksen/15 px-3.5 py-1 text-[13px] font-bold text-aksen-lembut">
+          {produk.kategori}
+        </p>
+      </PitaJudul>
 
-          <ul className="flex flex-col gap-3">
-            {infoLayanan.map((info) => (
-              <li
-                key={info.judul}
-                className="flex gap-3 rounded-2xl border border-aksen-lembut bg-aksen-lembut/50 p-4"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-latar text-utama shadow-sm"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-5 w-5"
+      <Wadah className="relative -mt-12 grid gap-6 md:grid-cols-2 md:items-start lg:gap-8">
+        <div className={`${kelasKartu} p-3`}>
+          <img
+            src={produk.foto_url}
+            alt={produk.nama}
+            className="aspect-square w-full rounded-2xl bg-permukaan object-cover"
+          />
+        </div>
+
+        {/* Kolom info. Di HP, bar tombol menempel di bawah layar selama kolom ini terlihat. */}
+        <div className="flex flex-col">
+          <div className={`${kelasKartu} flex flex-col gap-5 p-5 sm:p-7`}>
+            <LabelHarga harga={produk.harga} ukuran="besar" />
+            <p className="max-w-prose leading-relaxed text-teks">{produk.deskripsi}</p>
+
+            <ul className="flex flex-col gap-3">
+              {infoLayanan.map((info) => (
+                <li key={info.judul} className="flex gap-3.5 rounded-2xl border border-garis bg-permukaan p-4">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-aksen-lembut text-utama"
                   >
-                    {info.ikon}
-                  </svg>
-                </span>
-                <div className="text-sm">
-                  <p className="font-bold text-utama">{info.judul}</p>
-                  <p className="mt-0.5 leading-relaxed text-teks">{info.teks}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5"
+                    >
+                      {info.ikon}
+                    </svg>
+                  </span>
+                  <div className="text-sm">
+                    <p className="font-bold text-teks">{info.judul}</p>
+                    <p className="mt-0.5 leading-relaxed text-teks-lembut">{info.teks}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
 
-          {/* Di HP tombol aksi menempel di bawah layar selama kolom info terlihat. */}
-          <div className="sticky bottom-0 z-30 -mx-4 mt-2 flex flex-col gap-2 border-t border-garis bg-latar/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] supports-[backdrop-filter]:bg-latar/85 supports-[backdrop-filter]:backdrop-blur-md sm:flex-row sm:flex-wrap md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+            <div className="hidden flex-wrap gap-3 md:flex">
+              <TombolWhatsApp produk={produk} />
+              <Tombol href={`/ajukan?layanan=${produk.id}`} ukuran="besar">
+                Ajukan servis
+              </Tombol>
+            </div>
+          </div>
+
+          <div className="sticky bottom-0 z-30 -mx-[18px] mt-4 flex flex-col gap-2 border-t border-garis bg-latar/95 px-[18px] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] supports-[backdrop-filter]:bg-latar/85 supports-[backdrop-filter]:backdrop-blur-md sm:-mx-6 sm:flex-row sm:px-6 md:hidden">
             <TombolWhatsApp produk={produk} />
-            <Tombol href={`/ajukan?layanan=${produk.id}`} className="px-5 text-base">
+            <Tombol href={`/ajukan?layanan=${produk.id}`} ukuran="besar">
               Ajukan servis
             </Tombol>
           </div>
         </div>
-      </div>
+      </Wadah>
     </article>
   );
 }
+
+const jejakDasar = [
+  { label: "Beranda", href: "/" },
+  { label: "Layanan", href: "/#layanan" },
+];
+
+const kelasKartu = "rounded-[20px] border border-garis bg-latar shadow-[0_24px_60px_-24px_rgb(11_46_89/0.25)]";
 
 const infoLayanan = [
   {
@@ -126,11 +144,3 @@ const infoLayanan = [
     ),
   },
 ];
-
-function TautanKembali() {
-  return (
-    <Link href="/" className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-teks-lembut underline-offset-4 hover:text-utama hover:underline">
-      <span aria-hidden="true">←</span> Kembali ke daftar layanan
-    </Link>
-  );
-}
