@@ -32,6 +32,7 @@ export default function FormPermintaan({
   aksi = kirimPermintaan,
   pilihanSumber,
   labelTombol = "Kirim permintaan",
+  ukuranTombol = "normal",
 }) {
   const [state, kirim, sedangProses] = useActionState(aksi, null);
   const nilai = state?.nilai ?? { layanan_id: layananTerpilih };
@@ -186,6 +187,7 @@ export default function FormPermintaan({
 
       <Tombol
         type="submit"
+        ukuran={ukuranTombol}
         disabled={sedangProses}
         className="self-start disabled:cursor-not-allowed disabled:opacity-70"
       >
