@@ -4,7 +4,7 @@
 // Katalog, harga, /admin, /ajukan, Server Action, dan semua permintaan selain GET
 // selalu lewat jaringan dan tidak pernah disimpan.
 
-const VERSI_CACHE = "berkah-tehnik-v2";
+const VERSI_CACHE = "berkah-tehnik-v3";
 const HALAMAN_OFFLINE = "/offline";
 const LOGO = "/logo-berkah-tehnik.png";
 const ISI_AWAL = [
