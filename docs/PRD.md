@@ -7,12 +7,14 @@ Berkah Tehnik dibangun di atas template Katalog UMKM CHAT Online: **produk** pad
 | Komponen | Keputusan |
 | --- | --- |
 | Nama sistem | Katalog Layanan Servis Berkah Tehnik (web, responsif, bisa dipasang sebagai PWA) |
-| Pengguna | Pelanggan (tanpa login) dan admin (pengembang dan pemilik) |
-| Fitur wajib program | Katalog layanan, detail layanan, pesan via WhatsApp, login/keluar, ganti password, proteksi admin, kelola layanan |
-| Penyesuaian khusus klien (maks. 2) | K1 Formulir permintaan servis · K2 Pengelolaan permintaan dan status |
-| Fitur bonus | Kategori + pencarian, upload foto layanan, AI draf deskripsi, PWA |
-| Stack | Next.js, Supabase (database, Auth, Storage, RLS), Vercel, GitHub |
-| Harga | Tidak ada angka harga; setiap layanan menampilkan "Harga menyesuaikan kerusakan, dicek dulu oleh teknisi" |
+| URL | https://berkah-tehnik-z1lp.vercel.app |
+| Repo | https://github.com/annamaulina654/berkah-tehnik |
+| Pengguna | Pelanggan (tanpa login) dan admin (pengembang dan pemilik, satu akun bersama) |
+| Fitur wajib program | Katalog layanan, detail layanan, pesan via WhatsApp, login/keluar, ganti password, proteksi admin |
+| Penyesuaian khusus klien (maks. 2) | K1 Formulir permintaan servis dengan nomor permintaan · K2 Pengelolaan permintaan, status, dan kabar ke pelanggan |
+| Fitur bonus | Kelola layanan (US-07–10), kategori + pencarian instan (US-11), PWA (US-13), AI draf deskripsi (US-14), upload foto (US-29), Ringkasan admin (US-30), teks promo otomatis, laporan CSV/PDF |
+| Stack | Next.js 16, Supabase (database, Auth, Storage, RLS), Gemini API, Vercel, GitHub |
+| Harga | Tidak ada angka; setiap layanan menampilkan "Harga menyesuaikan kerusakan, dicek dulu oleh teknisi"; kolom harga diisi 0 |
 
 ## Catatan revisi v1 → v2
 
@@ -28,6 +30,20 @@ Revisi ini menyelaraskan PRD dengan ketentuan program dan materi Sesi 1–12. Is
 | Keamanan | RLS per tabel, secret key hanya di server, uji akses langsung | Materi Sesi 6, 8, 9 |
 | Pengujian | Ditambah kondisi kosong/gagal/tidak ditemukan, uji tanpa izin, uji HP 390 px | Materi Sesi 3, 7, 8 |
 | Pencatatan manual | Tetap ada, digabung ke K2 | Menjaga batas dua penyesuaian |
+
+## Catatan revisi v2 → v2.1 (setelah implementasi)
+
+Revisi 12 Desember 2026 menyesuaikan PRD dengan aplikasi yang sudah dibangun. Kebutuhan dan keputusan pemilik tidak berubah.
+
+| Bagian | Perubahan | Alasan |
+| --- | --- | --- |
+| Data layanan | Disimpan di tabel `produk` bawaan template (bukan tabel baru `layanan`); tampilan memakai kata "layanan" | Aturan template: nama tabel dan kolom tidak diubah agar sesuai checklist dan user story |
+| Status layanan | Tidak ada status aktif/nonaktif; layanan dihapus lewat dialog konfirmasi | Kolom `aktif` tidak ada di template; permintaan lama tetap tersimpan dan menampilkan "(layanan sudah dihapus)" |
+| Nomor permintaan | Setiap permintaan punya kode `BT-XXXXXX` | Pelanggan punya pegangan saat menanyakan kabar |
+| Kabar status | Tombol "Kabari pelanggan via WhatsApp" dengan pesan sesuai status | Sesuai keputusan pemilik: pemilik yang menghubungi pelanggan |
+| Upload foto | Batas 3 MB, JPEG/PNG/WebP, isi file dicek di server | Mengikuti materi Sesi 11 (sebelumnya ditulis 2 MB) |
+| Filter | Kategori dan pencarian disaring langsung di browser tanpa muat ulang | Layanan sedikit; hasil instan lebih nyaman |
+| Fitur tambahan | Ringkasan admin, laporan CSV/PDF, teks promo otomatis, notifikasi toast | Membantu pemilik mengelola usaha; dicatat di bagian E.1 |
 
 ## A. Mengenal usaha
 
@@ -113,21 +129,23 @@ Tujuan versi pertama: pelanggan menemukan layanan Berkah Tehnik pada satu tautan
 
 ### C.2 Lingkup fitur
 
-| Tingkat | Kode | Fitur | Keterangan |
+| Tingkat | Kode | Fitur | Status |
 | --- | --- | --- | --- |
-| Utama | US-01 | Katalog layanan dari database | Wajib |
-| Utama | US-02 | Detail layanan | Wajib |
-| Utama | US-03 | Hubungi via WhatsApp dengan pesan terisi | Wajib |
-| Tambahan | US-04 | Login dan keluar admin | Wajib |
-| Tambahan | US-05 | Ganti password admin | Wajib |
-| Tambahan | US-06 | Proteksi halaman dan aksi admin | Wajib |
-| Tambahan | US-07–10 | Lihat, tambah, ubah, hapus/nonaktifkan layanan | Wajib |
-| Khusus klien | US-K1 | Formulir permintaan servis tanpa login | Penyesuaian 1 |
-| Khusus klien | US-K2 | Kelola permintaan: daftar, detail, status, metode, catat manual | Penyesuaian 2 |
-| Bonus | US-B1 | Kategori dan pencarian layanan | Sesi 11 |
-| Bonus | US-B2 | Upload foto layanan dengan validasi file | Sesi 11 |
-| Bonus | US-B3 | AI draf deskripsi layanan, diperiksa admin sebelum disimpan | Sesi 12 |
-| Bonus | US-B4 | PWA: pasang katalog di layar utama HP | Sesi 12 |
+| Utama | US-01 | Katalog layanan dari database | Selesai |
+| Utama | US-02 | Detail layanan | Selesai |
+| Utama | US-03 | Hubungi via WhatsApp dengan pesan terisi | Selesai |
+| Tambahan | US-04 | Login dan keluar admin (dengan konfirmasi keluar) | Selesai |
+| Tambahan | US-05 | Ganti password admin (dengan tombol lihat password) | Selesai |
+| Tambahan | US-06 | Proteksi halaman dan aksi admin | Selesai |
+| Khusus klien | US-K1 | Formulir permintaan servis tanpa login, dengan nomor permintaan | Selesai |
+| Khusus klien | US-K2 | Kelola permintaan: daftar, filter, cari, detail, status, metode, catatan, catat manual, kabari pelanggan | Selesai |
+| Bonus | US-07–10 | Lihat, tambah, ubah, hapus layanan | Selesai |
+| Bonus | US-11 | Kategori dan pencarian layanan (instan) | Selesai |
+| Bonus | US-13 | PWA: pasang katalog di layar utama HP, halaman offline | Selesai |
+| Bonus | US-14 | AI draf deskripsi layanan, diperiksa admin sebelum disimpan | Selesai |
+| Bonus | US-29 | Upload foto layanan dengan validasi file | Selesai |
+| Bonus | US-30 | Ringkasan admin | Selesai |
+| Tambahan | — | Teks promo WhatsApp otomatis, laporan CSV/PDF | Selesai |
 
 Urutan pengerjaan: Utama → Tambahan → Khusus klien → Bonus. Bonus dikerjakan hanya bila fitur wajib sudah lulus uji online.
 
@@ -150,28 +168,28 @@ Pelanggan membuka katalog tanpa login, memilih layanan, lalu memilih menghubungi
 
 Sebagai calon pelanggan, saya ingin melihat daftar layanan Berkah Tehnik agar tahu apakah barang saya bisa diservis.
 
-- [ ] Katalog terbuka tanpa login dan datanya berasal dari tabel layanan di Supabase.
-- [ ] Tiap kartu menampilkan foto/ikon, nama, kategori, dan keterangan harga.
-- [ ] Hanya layanan berstatus aktif yang tampil.
-- [ ] Data kosong menampilkan "Belum ada layanan"; query gagal menampilkan pesan gagal memuat, bukan "kosong".
-- [ ] Beranda juga menampilkan alamat, wilayah layanan, dan nomor kontak.
+- Katalog terbuka tanpa login dan datanya berasal dari tabel `produk` di Supabase (berisi layanan).
+- Tiap kartu menampilkan ikon/foto, nama, kategori, dan keterangan harga.
+- Data kosong menampilkan "Belum ada layanan"; query gagal menampilkan pesan gagal memuat, bukan "kosong".
+- Beranda juga menampilkan cara kerja, wilayah layanan, alamat, dan nomor kontak.
+- Kategori dan pencarian menyaring langsung tanpa muat ulang; URL ikut berubah agar bisa dibagikan.
 
 ### US-02 Detail layanan
 
 Sebagai calon pelanggan, saya ingin membaca penjelasan satu layanan agar yakin sebelum menghubungi.
 
-- [ ] Membuka /layanan/\[id\] menampilkan layanan sesuai ID yang diklik.
-- [ ] Detail memuat nama, kategori, deskripsi, keterangan harga, dan metode pelayanan yang tersedia.
-- [ ] ID tidak ada atau layanan nonaktif menampilkan halaman tidak ditemukan.
-- [ ] Ada jalan kembali ke katalog.
+- Membuka /produk/\[id\] menampilkan layanan sesuai ID yang diklik.
+- Detail memuat nama, kategori, deskripsi, keterangan harga, garansi, dan metode pelayanan.
+- ID yang tidak ada menampilkan halaman tidak ditemukan.
+- Ada jalan kembali ke katalog, tombol WhatsApp, dan tombol Ajukan servis.
 
 ### US-03 Hubungi via WhatsApp
 
 Sebagai calon pelanggan, saya ingin menekan tombol WhatsApp dan langsung punya pesan berisi layanan yang saya pilih.
 
-- [ ] Tautan berbentuk wa.me/6285788586366?text=… dengan teks di-encode.
-- [ ] Contoh pesan: "Halo Berkah Tehnik, saya ingin bertanya tentang Servis Kulkas. Keluhan: …"
-- [ ] WhatsApp terbuka di tab baru; pesan tidak terkirim otomatis.
+- Tautan berbentuk wa.me/6285788586366?text=… dengan teks di-encode.
+- Contoh pesan: "Halo Berkah Tehnik, saya ingin memesan Servis AC (harga menyesuaikan kerusakan). Keluhan saya: "
+- WhatsApp terbuka di tab baru; pesan tidak terkirim otomatis.
 
 ### US-K1 Formulir permintaan servis (penyesuaian 1)
 
@@ -188,12 +206,12 @@ Sebagai pelanggan, saya ingin mengirim permintaan servis lewat website agar kelu
 | Metode pelayanan | Wajib: kunjungan teknisi / bawa ke tempat servis / konsultasi dulu |
 | Alamat | Wajib bila memilih kunjungan teknisi |
 
-- [ ] Formulir terbuka tanpa login, juga dari tombol "Ajukan servis" di detail layanan (layanan terisi otomatis).
-- [ ] Data valid tersimpan dengan status "Menunggu Konfirmasi" dan sumber "Website".
-- [ ] Isian salah ditolak di server dengan pesan yang jelas; isian lain tetap ada.
-- [ ] Setelah terkirim muncul pesan: permintaan diterima dan pemilik Berkah Tehnik akan menghubungi via WhatsApp untuk konfirmasi jadwal.
-- [ ] Pengunjung tidak bisa membaca permintaan apa pun, termasuk miliknya, lewat URL atau request langsung.
-- [ ] Tombol kirim dinonaktifkan saat menyimpan untuk mencegah kiriman ganda.
+- Formulir terbuka tanpa login, juga dari tombol "Ajukan servis" di detail layanan (layanan terisi otomatis).
+- Data valid tersimpan dengan status "Menunggu Konfirmasi", sumber "Website", dan nomor permintaan BT-XXXXXX buatan server.
+- Isian salah ditolak di server dengan pesan di bawah kolomnya; isian lain tetap ada.
+- Setelah terkirim muncul kartu sukses berisi nomor permintaan (bisa disalin) dan pesan bahwa pemilik akan menghubungi lewat WhatsApp; ada tombol opsional untuk mengirim ringkasan ke WhatsApp toko.
+- Pengunjung tidak bisa membaca permintaan apa pun, termasuk miliknya, lewat URL atau request langsung.
+- Tombol kirim dinonaktifkan saat menyimpan; kolom jebakan tersembunyi menahan bot.
 
 ### Pelanggan yang tidak memakai website
 
@@ -207,44 +225,46 @@ Admin masuk dengan email dan password, lalu mengelola katalog layanan dan permin
 
 Sebagai admin, saya ingin masuk dan keluar dari dashboard agar hanya saya yang bisa mengubah data.
 
-- [ ] Email + password benar menuju /admin; salah menampilkan pesan tanpa menyebut bagian mana yang salah.
-- [ ] Sesi tetap ada setelah refresh.
-- [ ] Keluar mengakhiri sesi dan kembali ke halaman login.
-- [ ] Pendaftaran akun baru dimatikan; satu akun admin dibuat manual di Supabase dan dipakai bersama pengembang dan pemilik.
+- Email + password benar menuju Ringkasan admin; salah menampilkan pesan tanpa menyebut bagian mana yang salah.
+- Sesi tetap ada setelah refresh.
+- Keluar meminta konfirmasi, mengakhiri sesi, dan kembali ke halaman login.
+- Pendaftaran akun baru dimatikan; satu akun admin dibuat manual di Supabase dan dipakai bersama pengembang dan pemilik.
 
 ### US-05 Ganti password
 
 Sebagai admin, saya ingin mengganti password agar akun tetap aman.
 
-- [ ] Password baru minimal 8 karakter dan sama dengan konfirmasi.
-- [ ] Setelah berhasil, logout lalu login dengan password baru berhasil; password lama ditolak.
+- Password baru minimal 8 karakter dan sama dengan konfirmasi.
+- Setelah berhasil, logout lalu login dengan password baru berhasil; password lama ditolak.
+- Setiap kolom password punya tombol lihat/sembunyikan.
 
 ### US-06 Proteksi admin
 
 Sebagai admin, saya ingin halaman dan aksi admin tertutup bagi orang lain.
 
-- [ ] Membuka /admin tanpa login diarahkan ke halaman login.
-- [ ] Request ubah data tanpa sesi ditolak server, walaupun tombolnya disembunyikan.
+- Membuka halaman /admin mana pun tanpa login diarahkan ke halaman login (proxy.js).
+- Setiap halaman dan Server Action admin memanggil requireAdmin() di server, walaupun tombolnya disembunyikan.
 
 ### US-07 s.d. US-10 Kelola layanan
 
 Sebagai admin, saya ingin melihat, menambah, mengubah, dan menonaktifkan layanan agar katalog sesuai kondisi usaha.
 
-- [ ] US-07: daftar semua layanan, aktif dan nonaktif.
-- [ ] US-08: tambah layanan; nama kosong ditolak.
-- [ ] US-09: ubah layanan berdasarkan ID; perubahan tampil di katalog dan detail setelah refresh.
-- [ ] US-10: nonaktifkan atau hapus dengan konfirmasi; layanan yang sudah dipakai permintaan cukup dinonaktifkan.
+- US-07: daftar semua layanan dari database (kartu di HP, tabel di desktop).
+- US-08: tambah layanan; nama kosong ditolak; deskripsi bisa dibuat drafnya dengan AI.
+- US-09: ubah layanan berdasarkan ID; perubahan tampil di katalog dan detail; foto bisa diunggah.
+- US-10: hapus lewat dialog konfirmasi; permintaan lama tetap tersimpan dan menampilkan "(layanan sudah dihapus)".
 
 ### US-K2 Kelola permintaan servis (penyesuaian 2)
 
 Sebagai admin, saya ingin melihat dan memperbarui permintaan servis agar perkembangan setiap pekerjaan tercatat.
 
-- [ ] Daftar permintaan terbaru di atas, dengan nama, nomor WA, layanan, metode, tanggal, status, dan sumber.
-- [ ] Filter per status; permintaan "Menunggu Konfirmasi" mudah dibedakan.
-- [ ] Detail menampilkan semua isian dan tombol "Chat pelanggan" ke wa.me nomor pelanggan, dipakai pemilik untuk menghubungi; bila pemilik belum membuka dashboard, pengembang meneruskan permintaan baru kepadanya.
-- [ ] Admin bisa mengubah status, metode pelayanan, dan catatan internal (misalnya jadwal yang disepakati).
-- [ ] Status "Dijadwalkan" hanya dipilih setelah ada konfirmasi jadwal dari pemilik.
-- [ ] Admin bisa menambah permintaan manual dengan sumber WhatsApp / Telepon / Datang langsung.
+- Daftar permintaan terbaru di atas, dengan nomor permintaan, nama, nomor WA, layanan, metode, tanggal (WIB), status, dan sumber.
+- Filter status dan pencarian (nama, nomor BT-, atau nomor WhatsApp) menyaring langsung tanpa muat ulang; tombol status menampilkan jumlahnya.
+- Detail menampilkan semua isian dan tombol "Chat pelanggan" ke wa.me nomor pelanggan.
+- Admin bisa mengubah status, metode pelayanan, alamat, dan catatan internal (misalnya jadwal yang disepakati).
+- Setelah status disimpan, tombol "Kabari pelanggan via WhatsApp" membuka pesan berisi nomor permintaan, layanan, status, dan catatan.
+- Admin bisa menambah permintaan manual dengan sumber WhatsApp / Telepon / Datang langsung; nomor permintaan dibuat otomatis.
+- Menu Permintaan menampilkan jumlah permintaan yang masih menunggu.
 
 Status permintaan:
 
@@ -257,35 +277,45 @@ Status permintaan:
 | Selesai | Pekerjaan selesai, pelanggan dikabari |
 | Dibatalkan | Batal oleh pelanggan atau pemilik |
 
+### E.1 Fitur pendukung admin
+
+| Fitur | Isi | Acuan |
+| --- | --- | --- |
+| Ringkasan | Jumlah permintaan per status, selesai bulan ini, jumlah layanan, 5 permintaan menunggu terbaru, tombol cepat | US-30 |
+| Laporan | Ringkasan per periode (status, layanan, metode, sumber), unduh CSV untuk Excel, cetak / simpan PDF | Tambahan |
+| Teks promo | Teks promo WhatsApp disusun dari deskripsi yang sudah disimpan; bisa diedit, disalin, dibagikan | Sesi 12 (otomasi) |
+| AI draf deskripsi | Gemini dipanggil dari server setelah cek admin; draf diperiksa dan diedit sebelum disimpan | US-14, Sesi 12 |
+| Upload foto | JPEG/PNG/WebP maks. 3 MB, isi file dicek di server, disimpan di Supabase Storage | US-29, Sesi 11 |
+| Notifikasi | Toast berhasil/gagal, dialog konfirmasi hapus dan keluar, tampilan kosong berikon | Kenyamanan |
+
 ## F. Data, keamanan, dan kenyamanan
 
-Sistem memakai dua tabel utama, `layanan` dan `permintaan_servis`: satu layanan bisa dipakai banyak permintaan, dan data pelanggan tidak pernah bisa dibaca publik.
+Sistem memakai dua tabel utama, `produk` (berisi layanan) dan `permintaan_servis`: satu layanan bisa dipakai banyak permintaan, dan data pelanggan tidak pernah bisa dibaca publik.
 
 ### F.1 Rancangan tabel (ERD ringkas)
 
-Relasi: `layanan` 1 — 0..N `permintaan_servis` (lewat `layanan_id`). Akun admin ada di `auth.users` milik Supabase Auth; password disimpan dan di-hash oleh Supabase.
+Relasi: `produk` 1 — 0..N `permintaan_servis` (lewat `layanan_id`, `on delete set null`). Akun admin ada di `auth.users` milik Supabase Auth; password disimpan dan di-hash oleh Supabase. Foto layanan disimpan di Supabase Storage bucket `layanan`. Skema ada di `docs/schema.sql`, `docs/permintaan-servis.sql`, `docs/kode-permintaan.sql`, dan `docs/storage-foto-layanan.sql`.
 
 | Tabel | Kolom | Tipe / aturan |
 | --- | --- | --- |
-| layanan | id | UUID, primary key |
-| layanan | nama | Teks, wajib, 1–100 karakter |
-| layanan | kategori | AC / Elektronik besar / Elektronik kecil / Lainnya |
-| layanan | deskripsi | Teks |
-| layanan | keterangan\_harga | Teks, default "Harga menyesuaikan kerusakan, dicek dulu oleh teknisi" |
-| layanan | metode\_tersedia | Daftar metode yang biasa dipakai |
-| layanan | foto\_url | Teks, opsional (Supabase Storage) |
-| layanan | aktif | Boolean, default true |
-| layanan | created\_at, updated\_at | timestamptz dari database |
-| permintaan\_servis | id | UUID, primary key |
-| permintaan\_servis | layanan\_id | Foreign key → layanan.id |
+| produk | id | bigint identity, primary key |
+| produk | nama | Teks, wajib |
+| produk | harga | Bilangan bulat >= 0; 0 berarti "Harga menyesuaikan kerusakan" |
+| produk | deskripsi | Teks |
+| produk | foto\_url | Ikon /layanan/\*.svg atau URL foto di bucket `layanan` |
+| produk | kategori | AC / Elektronik besar / Elektronik kecil / Lainnya |
+| produk | created\_at | timestamptz dari database |
+| permintaan\_servis | id | bigint identity, primary key |
+| permintaan\_servis | kode | Unik, format BT- + 6 huruf/angka |
+| permintaan\_servis | layanan\_id | Foreign key → produk.id (set null jika layanan dihapus) |
 | permintaan\_servis | nama, telepon | Teks wajib; telepon disimpan +628… |
-| permintaan\_servis | jenis\_barang, merek, keluhan | Teks; merek opsional |
+| permintaan\_servis | jenis\_barang, merek, keluhan | Teks; merek opsional; keluhan 5–1000 karakter |
 | permintaan\_servis | metode | kunjungan / dibawa / konsultasi |
 | permintaan\_servis | alamat | Wajib bila metode = kunjungan (check constraint) |
 | permintaan\_servis | sumber | website / whatsapp / telepon / datang\_langsung |
-| permintaan\_servis | status | 6 status di US-K2, default Menunggu Konfirmasi |
-| permintaan\_servis | catatan\_admin | Teks, hanya admin |
-| permintaan\_servis | created\_at, updated\_at | timestamptz dari database |
+| permintaan\_servis | status | menunggu / dikonfirmasi / dijadwalkan / dikerjakan / selesai / dibatalkan |
+| permintaan\_servis | catatan\_admin | Teks, hanya admin, maks. 1000 karakter |
+| permintaan\_servis | created\_at, updated\_at | timestamptz; updated\_at diperbarui trigger |
 
 Data usaha (nama, alamat, nomor, wilayah) disimpan di `lib/toko.js` seperti template, karena jarang berubah.
 
@@ -293,15 +323,16 @@ Data usaha (nama, alamat, nomor, wilayah) disimpan di `lib/toko.js` seperti temp
 
 | Data | Pengunjung | Admin login |
 | --- | --- | --- |
-| layanan aktif | Baca | Baca, tambah, ubah, nonaktifkan |
-| layanan nonaktif | Ditolak | Baca, ubah |
-| permintaan\_servis | Hanya kirim baru (status dan sumber dipaksa server) | Baca, tambah manual, ubah status/metode/catatan |
-| Foto layanan (Storage) | Baca | Unggah dan hapus |
+| produk (layanan) | Tidak ada akses langsung; katalog dibaca server (hanya baca) | Baca, tambah, ubah, hapus lewat sesi admin |
+| permintaan\_servis | Hanya kirim baru (status menunggu, sumber website); tidak bisa membaca | Baca, tambah manual, ubah status/metode/alamat/catatan |
+| Foto layanan (Storage) | Lihat lewat URL publik | Unggah, ganti, hapus |
+| Laporan CSV | Tidak ada akses | Unduh setelah login |
 
-- Setiap Server Action admin memanggil `requireAdmin()` sebelum menulis data.
-- `SUPABASE_SECRET_KEY` hanya di `.env.local` dan Environment Variables Vercel; tidak di-commit, tidak masuk kode browser, prompt, atau screenshot.
-- Jika server memakai secret key, RLS dilewati; karena itu validasi dan pemeriksaan admin di server wajib, dan RLS tetap diaktifkan sebagai lapis kedua.
-- Upload foto: hanya JPG, PNG, WEBP, maksimal 2 MB (perlu konfirmasi saat Sesi 11), diperiksa di server.
+- proxy.js mengalihkan semua /admin ke login jika belum masuk; setiap halaman dan Server Action admin juga memanggil `requireAdmin()`.
+- `SUPABASE_SECRET_KEY` dan `GEMINI_API_KEY` hanya di `.env.local` dan Environment Variables Vercel; tidak di-commit dan tidak masuk kode browser.
+- Secret key hanya dipakai server untuk membaca katalog publik. Semua aksi admin dan form pengunjung memakai sesi (publishable key) sehingga RLS tetap berlaku.
+- Upload foto: hanya JPEG, PNG, WebP, maksimal 3 MB, isi file dicek di server.
+- Laporan CSV mencegah rumus berbahaya di Excel; berkasnya berisi data pelanggan dan hanya untuk admin.
 - Nomor dan alamat pelanggan tidak tampil di halaman publik, log, atau pesan error.
 
 ### F.3 Kenyamanan pemakaian
@@ -323,7 +354,7 @@ Sistem diuji black-box di link Vercel, dari HP dan laptop, dengan data uji fikti
 | P1 | Buka beranda dan katalog | Layanan aktif dari database tampil, plus alamat dan kontak |
 | P2 | Katalog kosong / query gagal | Pesan "belum ada layanan" berbeda dari pesan gagal memuat |
 | P3 | Buka dua detail layanan | Isi sesuai ID yang diklik |
-| P4 | Buka ID tidak ada atau layanan nonaktif | Halaman tidak ditemukan |
+| P4 | Buka ID layanan yang tidak ada | Halaman tidak ditemukan |
 | P5 | Tekan tombol WhatsApp | wa.me ke 6285788586366 dengan nama layanan di pesan |
 | P6 | Kirim formulir lengkap | Tersimpan, status Menunggu Konfirmasi, pesan berhasil tampil |
 | P7 | Kirim tanpa nama / nomor / keluhan | Ditolak dengan pesan per kolom |
@@ -339,12 +370,12 @@ Sistem diuji black-box di link Vercel, dari HP dan laptop, dengan data uji fikti
 | A1 | Login benar / password salah | Masuk / ditolak dengan pesan |
 | A2 | Buka /admin dari jendela privat | Diarahkan ke login |
 | A3 | Ganti password lalu login ulang | Password baru diterima, lama ditolak |
-| A4 | Tambah, ubah, nonaktifkan layanan | Perubahan tampil di katalog setelah refresh |
+| A4 | Tambah, ubah, hapus layanan | Perubahan tampil di katalog setelah refresh |
 | A5 | Lihat daftar dan detail permintaan | Data lengkap tampil, terbaru di atas |
 | A6 | Ubah status dan metode | Tersimpan dan terlihat setelah refresh |
 | A7 | Tambah permintaan manual sumber Telepon | Tampil di daftar dengan sumber Telepon |
 | A8 | Aksi tulis setelah logout | Ditolak server |
-| A9 | Upload file PDF atau foto > 2 MB | Ditolak dengan pesan |
+| A9 | Upload file PDF atau foto > 3 MB | Ditolak dengan pesan |
 | A10 | Logout | Kembali ke login, sesi berakhir |
 
 ### G.3 Kasus khusus
@@ -395,14 +426,10 @@ Akun admin: satu akun dipakai bersama oleh pengembang dan pemilik agar tidak mem
 Satu user story per putaran: prompt → uji → catat PROMPTS.md → commit → push → cek link Vercel.
 
 1. Selesai: PRD v2 disahkan pemilik, 6 Desember 2026.
-2. Perbarui AGENTS.md (stack, aturan keamanan, "produk" = layanan) dan DESIGN.md (warna Berkah Tehnik).
-3. Ubah identitas toko di `lib/toko.js`: nama, alamat, nomor 6285788586366.
-4. Migrasi tabel produk menjadi `layanan` + isi 9 layanan awal; aktifkan RLS.
-5. US-01 s.d. US-03: katalog, detail, tombol WhatsApp dengan pesan layanan.
-6. US-04 s.d. US-06: login/keluar, ganti password, proteksi admin.
-7. US-07 s.d. US-10: kelola layanan.
-8. US-K1: tabel `permintaan_servis`, RLS kirim-saja, formulir dan validasi server.
-9. US-K2: daftar, detail, status, metode, catatan, tambah manual.
-10. Bonus bila waktu cukup: kategori + pencarian, upload foto, AI draf deskripsi, PWA.
-11. Uji semua skenario G.1–G.3 di HP dan laptop; perbaiki yang gagal.
-12. Code review lewat pull request per fitur; serahkan panduan admin ke pemilik.
+2. Selesai: AGENTS.md, DESIGN.md, identitas toko, dan 9 layanan awal.
+3. Selesai: US-01 s.d. US-06 (fitur wajib).
+4. Selesai: US-K1 dan US-K2 (fitur khusus klien), termasuk nomor permintaan dan kabar status.
+5. Selesai: US-07 s.d. US-10, US-11, US-13, US-14, US-29, US-30, teks promo, laporan.
+6. Selesai: desain beranda dan admin baru, notifikasi, code review lewat pull request per fitur.
+7. Berjalan: UAT bersama pemilik dan 5 pengguna, 12–13 Desember 2026 (dokumen UAT terpisah).
+8. Berikutnya: perbaiki temuan UAT, uji ulang, changelog, video demo, dan panduan admin untuk pemilik.
