@@ -13,7 +13,7 @@ export default async function HalamanDaftarPermintaan({ searchParams }) {
 
   let query = supabase
     .from("permintaan_servis")
-    .select("id, created_at, nama, telepon, metode, sumber, status, produk(nama)")
+    .select("id, kode, created_at, nama, telepon, metode, sumber, status, produk(nama)")
     .order("created_at", { ascending: false });
   if (filterStatus) query = query.eq("status", filterStatus);
 
@@ -68,7 +68,9 @@ export default async function HalamanDaftarPermintaan({ searchParams }) {
                   <span className="text-sm text-teks-lembut">
                     {p.telepon} · {LABEL_METODE[p.metode]} · {LABEL_SUMBER[p.sumber]}
                   </span>
-                  <span className="text-xs text-teks-lembut">{formatTanggal(p.created_at)}</span>
+                  <span className="text-xs text-teks-lembut">
+                    <span className="font-mono font-semibold text-teks">{p.kode}</span> · {formatTanggal(p.created_at)}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -79,9 +81,10 @@ export default async function HalamanDaftarPermintaan({ searchParams }) {
             <table className="w-full text-left text-sm">
               <thead className="bg-permukaan">
                 <tr>
+                  <th className="px-4 py-3 font-semibold">No. permintaan</th>
                   <th className="px-4 py-3 font-semibold">Masuk</th>
                   <th className="px-4 py-3 font-semibold">Nama</th>
-                  <th className="px-4 py-3 font-semibold">Nomor</th>
+                  <th className="px-4 py-3 font-semibold">WhatsApp</th>
                   <th className="px-4 py-3 font-semibold">Layanan</th>
                   <th className="px-4 py-3 font-semibold">Metode</th>
                   <th className="px-4 py-3 font-semibold">Sumber</th>
@@ -91,6 +94,7 @@ export default async function HalamanDaftarPermintaan({ searchParams }) {
               <tbody>
                 {daftar.map((p) => (
                   <tr key={p.id} className="border-t border-garis">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold">{p.kode}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-teks-lembut">{formatTanggal(p.created_at)}</td>
                     <td className="px-4 py-3">
                       <Link href={`/admin/permintaan/${p.id}`} className="font-semibold text-utama underline underline-offset-4">

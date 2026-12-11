@@ -4,6 +4,8 @@ import { useActionState } from "react";
 import Input from "@/components/Input";
 import Tombol from "@/components/Tombol";
 import { kirimPermintaan } from "@/app/ajukan/actions";
+import { pesanRingkasanKeToko, tautanWhatsApp } from "@/lib/permintaan";
+import { toko } from "@/lib/toko";
 
 const PILIHAN_METODE = [
   { nilai: "kunjungan", label: "Teknisi datang ke lokasi" },
@@ -13,6 +15,19 @@ const PILIHAN_METODE = [
 
 const kelasIsian =
   "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none";
+
+// Menebalkan nomor permintaan di dalam pesan berhasil.
+function PesanDenganKode({ pesan, kode }) {
+  const [sebelum, ...sisa] = pesan.split(kode);
+  if (sisa.length === 0) return pesan;
+  return (
+    <>
+      {sebelum}
+      <strong className="font-mono text-base tracking-wider">{kode}</strong>
+      {sisa.join(kode)}
+    </>
+  );
+}
 
 function PesanKolom({ id, pesan }) {
   if (!pesan) return null;
@@ -61,7 +76,21 @@ export default function FormPermintaan({
                 <path d="m5 10.5 3.2 3L15 6.5" />
               </svg>
             </span>
-            <p className="pt-1 text-sm font-semibold">{state.pesan}</p>
+            <div className="flex flex-col gap-3 pt-1">
+              <p className="text-sm font-semibold">
+                {state.kode ? <PesanDenganKode pesan={state.pesan} kode={state.kode} /> : state.pesan}
+              </p>
+              {state.ringkasan && (
+                <a
+                  href={tautanWhatsApp(toko.nomorWhatsApp, pesanRingkasanKeToko(state.ringkasan))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl bg-wa px-4 text-sm font-bold text-utama-gelap transition-[filter,box-shadow] duration-200 hover:shadow-md hover:brightness-95"
+                >
+                  Kirim ringkasan ke WhatsApp toko
+                </a>
+              )}
+            </div>
           </div>
         ) : (
           <p role="alert" className="rounded-lg border border-bahaya px-4 py-3 text-sm font-semibold text-bahaya">
