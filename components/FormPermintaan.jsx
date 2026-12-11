@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Input from "@/components/Input";
 import Tombol from "@/components/Tombol";
+import { useToast } from "@/components/Toast";
 import { kirimPermintaan } from "@/app/ajukan/actions";
 import { pesanRingkasanKeToko, tautanWhatsApp } from "@/lib/permintaan";
 import { toko } from "@/lib/toko";
@@ -14,20 +15,7 @@ const PILIHAN_METODE = [
 ];
 
 const kelasIsian =
-  "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none";
-
-// Menebalkan nomor permintaan di dalam pesan berhasil.
-function PesanDenganKode({ pesan, kode }) {
-  const [sebelum, ...sisa] = pesan.split(kode);
-  if (sisa.length === 0) return pesan;
-  return (
-    <>
-      {sebelum}
-      <strong className="font-mono text-base tracking-wider">{kode}</strong>
-      {sisa.join(kode)}
-    </>
-  );
-}
+  "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none aria-[invalid=true]:border-bahaya aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-bahaya/40";
 
 function PesanKolom({ id, pesan }) {
   if (!pesan) return null;
@@ -50,6 +38,20 @@ export default function FormPermintaan({
   ukuranTombol = "normal",
 }) {
   const [state, kirim, sedangProses] = useActionState(aksi, null);
+  const toast = useToast();
+  // Versi hasil sukses yang sudah ditutup lewat "Ajukan servis lain".
+  const [versiDitutup, setVersiDitutup] = useState(null);
+
+  // Gagal: toast merah (pesan per kolom tetap di bawah kolomnya).
+  // Berhasil di /ajukan: kartu sukses besar, bukan toast. Di admin: redirect + toast di halaman tujuan.
+  useEffect(() => {
+    if (state && !state.berhasil) toast.dariHasil(state);
+  }, [state, toast]);
+
+  if (state?.berhasil && state.versi !== versiDitutup) {
+    return <KartuSukses hasil={state} onAjukanLagi={() => setVersiDitutup(state.versi)} />;
+  }
+
   const nilai = state?.nilai ?? { layanan_id: layananTerpilih };
   const error = state?.error ?? {};
 
@@ -61,43 +63,6 @@ export default function FormPermintaan({
     // key berganti setiap kiriman: form dimuat ulang dengan isian dari state
     // (tetap terisi jika gagal, kosong jika berhasil).
     <form key={state?.versi ?? "awal"} action={kirim} className="flex max-w-xl flex-col gap-4" noValidate>
-      {state?.pesan &&
-        (state.berhasil ? (
-          // Form dimuat ulang (key berganti), jadi animasi muncul diputar ulang setiap kiriman berhasil.
-          <div
-            role="status"
-            className="flex animate-muncul items-start gap-3 rounded-2xl border border-green-700/30 bg-green-50 px-4 py-4 text-green-800"
-          >
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-700 text-white"
-            >
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                <path d="m5 10.5 3.2 3L15 6.5" />
-              </svg>
-            </span>
-            <div className="flex flex-col gap-3 pt-1">
-              <p className="text-sm font-semibold">
-                {state.kode ? <PesanDenganKode pesan={state.pesan} kode={state.kode} /> : state.pesan}
-              </p>
-              {state.ringkasan && (
-                <a
-                  href={tautanWhatsApp(toko.nomorWhatsApp, pesanRingkasanKeToko(state.ringkasan))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl bg-wa px-4 text-sm font-bold text-utama-gelap transition-[filter,box-shadow] duration-200 hover:shadow-md hover:brightness-95"
-                >
-                  Kirim ringkasan ke WhatsApp toko
-                </a>
-              )}
-            </div>
-          </div>
-        ) : (
-          <p role="alert" className="rounded-lg border border-bahaya px-4 py-3 text-sm font-semibold text-bahaya">
-            {state.pesan}
-          </p>
-        ))}
-
       {pilihanSumber && (
         <>
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -223,5 +188,84 @@ export default function FormPermintaan({
         {sedangProses ? "Mengirim..." : labelTombol}
       </Tombol>
     </form>
+  );
+}
+
+// Kartu sukses setelah form /ajukan berhasil (menggantikan isi form, bukan toast).
+function KartuSukses({ hasil, onAjukanLagi }) {
+  const toast = useToast();
+  const judulRef = useRef(null);
+  const [tersalin, setTersalin] = useState(false);
+
+  // Pindahkan fokus ke judul supaya pembaca layar langsung membacakan hasilnya.
+  useEffect(() => {
+    judulRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!tersalin) return;
+    const t = setTimeout(() => setTersalin(false), 2500);
+    return () => clearTimeout(t);
+  }, [tersalin]);
+
+  async function salinNomor() {
+    try {
+      await navigator.clipboard.writeText(hasil.kode);
+      setTersalin(true);
+      toast.berhasil("Nomor permintaan disalin.");
+    } catch {
+      toast.gagal(`Nomor gagal disalin otomatis. Catat nomor ini: ${hasil.kode}`);
+    }
+  }
+
+  return (
+    <div className="flex animate-muncul flex-col items-center gap-5 py-4 text-center">
+      <span aria-hidden="true" className="relative flex h-20 w-20 items-center justify-center rounded-full bg-green-700 text-white shadow-[0_12px_30px_-10px_rgb(21_128_61/0.6)]">
+        <span className="absolute inset-0 animate-denyut rounded-full border-2 border-green-700 [animation-iteration-count:2]" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-10 w-10">
+          <path d="m5 12.5 4.2 4L19 7" pathLength="1" strokeDasharray="1" className="animate-gambar-centang" />
+        </svg>
+      </span>
+
+      <div role="status">
+        <h2 ref={judulRef} tabIndex={-1} className="text-2xl font-extrabold tracking-tight text-utama focus:outline-none">
+          Permintaan terkirim
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-teks">{hasil.pesan}</p>
+      </div>
+
+      {hasil.kode && (
+        <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl border border-garis bg-permukaan px-4 py-4">
+          <p className="text-xs font-semibold text-teks-lembut">Nomor permintaan</p>
+          <p className="font-mono text-2xl font-extrabold tracking-[0.15em] text-teks">{hasil.kode}</p>
+          <button
+            type="button"
+            onClick={salinNomor}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-garis bg-latar px-4 text-sm font-semibold text-teks transition-colors duration-200 hover:border-utama hover:text-utama"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              {tersalin ? <path d="m5 12.5 4.2 4L19 7" /> : <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></>}
+            </svg>
+            {tersalin ? "Tersalin" : "Salin nomor"}
+          </button>
+        </div>
+      )}
+
+      <div className="flex w-full max-w-sm flex-col gap-2.5">
+        {hasil.ringkasan && (
+          <a
+            href={tautanWhatsApp(toko.nomorWhatsApp, pesanRingkasanKeToko(hasil.ringkasan))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-wa px-[22px] text-[15px] font-bold text-utama-gelap transition-[filter,box-shadow] duration-200 hover:shadow-md hover:brightness-95"
+          >
+            Kirim ringkasan ke WhatsApp toko
+          </a>
+        )}
+        <Tombol type="button" varian="garis" ukuran="besar" onClick={onAjukanLagi}>
+          Ajukan servis lain
+        </Tombol>
+      </div>
+    </div>
   );
 }

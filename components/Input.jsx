@@ -1,6 +1,6 @@
 export default function Input({ label, name, type = "text", textarea = false, ...props }) {
   const kelas =
-    "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks placeholder:text-teks-lembut focus:border-utama focus:outline-none";
+    "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks placeholder:text-teks-lembut focus:border-utama focus:outline-none aria-[invalid=true]:border-bahaya aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-bahaya/40";
 
   return (
     <label className="flex flex-col gap-1.5 text-sm font-semibold">

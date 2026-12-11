@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useRef, useTransition } from "react";
 import Input from "@/components/Input";
 import Tombol from "@/components/Tombol";
+import { useToast, useToastHasil } from "@/components/Toast";
 import { buatDrafDeskripsi } from "@/app/admin/ai-actions";
 import { IKON_LAYANAN, KATEGORI_LAYANAN } from "@/lib/layanan";
 
 const kelasIsian =
-  "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none";
+  "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none aria-[invalid=true]:border-bahaya aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-bahaya/40";
 
 function PesanKolom({ id, pesan }) {
   if (!pesan) return null;
@@ -22,6 +23,9 @@ function PesanKolom({ id, pesan }) {
 // Hanya mengirim data ke Server Action `aksi`; Supabase dipanggil di server, bukan di sini.
 export default function FormProduk({ layanan, aksi, labelTombol }) {
   const [state, kirim, sedangProses] = useActionState(aksi, null);
+  // Gagal: toast merah (+ pesan per kolom). Berhasil: redirect, toast muncul di /admin.
+  useToastHasil(state);
+  const toast = useToast();
   const nilai = state?.nilai ?? {
     nama: layanan?.nama ?? "",
     kategori: layanan?.kategori ?? "",
@@ -47,7 +51,6 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
   // hasilnya hanya mengisi kolom deskripsi dan baru tersimpan saat form disimpan.
   const formRef = useRef(null);
   const deskripsiRef = useRef(null);
-  const [infoAi, setInfoAi] = useState(null);
   const [sedangBuatDraf, mulaiBuatDraf] = useTransition();
 
   function buatDraf() {
@@ -56,19 +59,18 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
     data.set("nama", isian.nama.value);
     data.set("kategori", isian.kategori.value);
 
-    setInfoAi(null);
     mulaiBuatDraf(async () => {
       try {
         const hasil = await buatDrafDeskripsi(data);
         if (hasil.draf) {
           deskripsiRef.current.value = hasil.draf;
           deskripsiRef.current.focus();
-          setInfoAi({ berhasil: true, pesan: "Periksa draf AI sebelum disimpan." });
+          toast.info("Periksa draf AI sebelum disimpan.");
         } else {
-          setInfoAi({ berhasil: false, pesan: hasil.pesan });
+          toast.gagal(hasil.pesan);
         }
       } catch {
-        setInfoAi({ berhasil: false, pesan: "Draf gagal dibuat. Coba lagi atau tulis deskripsi secara manual." });
+        toast.gagal("Draf gagal dibuat. Coba lagi atau tulis deskripsi secara manual.");
       }
     });
   }
@@ -82,12 +84,6 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
       className="flex max-w-xl flex-col gap-4"
       noValidate
     >
-      {state?.pesan && (
-        <p role="alert" className="rounded-lg border border-bahaya px-4 py-3 text-sm font-semibold text-bahaya">
-          {state.pesan}
-        </p>
-      )}
-
       {layanan && <input type="hidden" name="id" value={layanan.id} />}
 
       <Input
@@ -151,14 +147,6 @@ export default function FormProduk({ layanan, aksi, labelTombol }) {
         >
           {sedangBuatDraf ? "Membuat draf..." : "Buat draf deskripsi dengan AI"}
         </Tombol>
-        {infoAi && (
-          <p
-            role={infoAi.berhasil ? "status" : "alert"}
-            className={`text-sm ${infoAi.berhasil ? "font-semibold text-teks" : "text-bahaya"}`}
-          >
-            {infoAi.pesan}
-          </p>
-        )}
       </div>
 
       <fieldset className="flex flex-col gap-2" {...tandai("foto_url")}>

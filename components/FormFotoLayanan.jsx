@@ -1,14 +1,16 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import Tombol from "@/components/Tombol";
+import { useToast, useToastHasil } from "@/components/Toast";
 import { unggahFotoLayanan } from "@/app/admin/actions";
 
 // Form unggah foto layanan (US-29), terpisah dari form data layanan.
 // File dikirim ke Server Action `unggahFotoLayanan`; pemeriksaan dan upload terjadi di server.
 export default function FormFotoLayanan({ layanan }) {
   const [state, kirim, sedangProses] = useActionState(unggahFotoLayanan, null);
-  const [errorUkuran, setErrorUkuran] = useState("");
+  useToastHasil(state);
+  const toast = useToast();
 
   // Cek awal di browser: file di atas batas body Server Action (4 MB) ditolak Next.js
   // sebelum sampai ke server, sehingga pesannya tidak jelas. Pemeriksaan utama tetap di server.
@@ -16,13 +18,9 @@ export default function FormFotoLayanan({ layanan }) {
     const file = event.currentTarget.elements.foto?.files?.[0];
     if (file && file.size > 3 * 1024 * 1024) {
       event.preventDefault();
-      setErrorUkuran("Ukuran foto lebih dari 3 MB. Kecilkan dulu lalu unggah lagi.");
-    } else {
-      setErrorUkuran("");
+      toast.gagal("Ukuran foto lebih dari 3 MB. Kecilkan dulu lalu unggah lagi.");
     }
   }
-  const pesan = errorUkuran || state?.pesan;
-  const berhasil = !errorUkuran && state?.berhasil;
 
   return (
     <section aria-labelledby="judul-foto" className="flex max-w-xl flex-col gap-4">
@@ -57,15 +55,6 @@ export default function FormFotoLayanan({ layanan }) {
         <p id="keterangan-foto" className="-mt-1 text-sm text-teks-lembut">
           JPG, PNG, atau WebP, maksimal 3 MB
         </p>
-
-        {pesan && (
-          <p
-            role={berhasil ? "status" : "alert"}
-            className={`text-sm font-semibold ${berhasil ? "text-green-700" : "text-bahaya"}`}
-          >
-            {pesan}
-          </p>
-        )}
 
         <Tombol
           type="submit"

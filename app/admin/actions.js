@@ -31,7 +31,7 @@ export async function masuk(stateSebelumnya, formData) {
   }
 
   // redirect() harus di luar try/catch agar tidak tertangkap sebagai error.
-  redirect("/admin/ringkasan");
+  redirect("/admin/ringkasan?notif=berhasil-masuk");
 }
 
 export async function keluar() {
@@ -109,7 +109,7 @@ export async function tambahLayanan(stateSebelumnya, formData) {
   revalidatePath("/admin");
   revalidatePath("/");
   // redirect() harus di luar try/catch agar tidak tertangkap sebagai error.
-  redirect("/admin");
+  redirect("/admin?notif=layanan-ditambah");
 }
 
 export async function ubahLayanan(stateSebelumnya, formData) {
@@ -151,7 +151,7 @@ export async function ubahLayanan(stateSebelumnya, formData) {
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath(`/produk/${id}`);
-  redirect("/admin");
+  redirect("/admin?notif=layanan-diubah");
 }
 
 export async function hapusLayanan(stateSebelumnya, formData) {

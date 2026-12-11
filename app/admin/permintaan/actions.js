@@ -67,7 +67,7 @@ export async function tambahPermintaanManual(stateSebelumnya, formData) {
 
   revalidatePath("/admin/permintaan");
   // redirect() harus di luar try/catch agar tidak tertangkap sebagai error.
-  redirect(`/admin/permintaan/${idBaru}`);
+  redirect(`/admin/permintaan/${idBaru}?notif=permintaan-dicatat`);
 }
 
 export async function ubahPermintaan(stateSebelumnya, formData) {

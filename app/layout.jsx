@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import DaftarServiceWorker from "@/components/DaftarServiceWorker";
 import TombolWhatsAppMelayang from "@/components/TombolWhatsAppMelayang";
 import HanyaPublik from "@/components/HanyaPublik";
+import { PenyediaToast } from "@/components/Toast";
 import { toko } from "@/lib/toko";
 
 // Font di-host sendiri oleh Next.js (tanpa permintaan ke Google saat halaman dibuka).
@@ -28,15 +29,17 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id" className={jakarta.variable}>
       <body className="flex min-h-screen flex-col font-sans antialiased">
-        <HanyaPublik>
-          <Header />
-        </HanyaPublik>
-        <main className="flex-1">{children}</main>
-        <HanyaPublik>
-          <Footer />
-        </HanyaPublik>
-        <TombolWhatsAppMelayang />
-        <DaftarServiceWorker />
+        <PenyediaToast>
+          <HanyaPublik>
+            <Header />
+          </HanyaPublik>
+          <main className="flex-1">{children}</main>
+          <HanyaPublik>
+            <Footer />
+          </HanyaPublik>
+          <TombolWhatsAppMelayang />
+          <DaftarServiceWorker />
+        </PenyediaToast>
       </body>
     </html>
   );
