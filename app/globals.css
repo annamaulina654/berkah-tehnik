@@ -169,3 +169,39 @@ html {
     transform: none !important;
   }
 }
+
+/* Cetak (misalnya Laporan admin): hitam di atas putih, tanpa bayangan dan animasi,
+   baris tabel tidak terpotong, judul tabel diulang di tiap halaman. */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .muncul-saat-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .tabel-cetak thead {
+    display: table-header-group;
+  }
+
+  .tabel-cetak tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

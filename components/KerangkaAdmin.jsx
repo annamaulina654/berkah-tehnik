@@ -14,8 +14,8 @@ export default function KerangkaAdmin({ children }) {
   if (path === "/admin/login") return children;
 
   return (
-    <div className="flex min-h-screen flex-col bg-permukaan">
-      <header className="sticky top-0 z-40 bg-utama text-white">
+    <div className="flex min-h-screen flex-col bg-permukaan print:min-h-0 print:bg-white">
+      <header className="sticky top-0 z-40 bg-utama text-white print:hidden">
         <Wadah className="flex h-14 items-center justify-between gap-3">
           <Link href="/admin" className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-white">
             <Image
@@ -45,7 +45,7 @@ export default function KerangkaAdmin({ children }) {
       </header>
 
       {/* Ruang bawah ekstra di HP supaya konten tidak tertutup menu bawah. */}
-      <Wadah className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12">{children}</Wadah>
+      <Wadah className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12 print:max-w-none print:p-0">{children}</Wadah>
     </div>
   );
 }
