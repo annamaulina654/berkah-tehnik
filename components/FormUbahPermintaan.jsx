@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import Input from "@/components/Input";
 import Tombol from "@/components/Tombol";
+import { useToastHasil } from "@/components/Toast";
 import { ubahPermintaan } from "@/app/admin/permintaan/actions";
 import { LABEL_METODE, LABEL_STATUS } from "@/lib/permintaan";
 
 const kelasIsian =
-  "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none";
+  "w-full rounded-lg border border-garis bg-latar px-3 py-2.5 text-base text-teks focus:border-utama focus:outline-none aria-[invalid=true]:border-bahaya aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-bahaya/40";
 
 function PesanKolom({ pesan }) {
   if (!pesan) return null;
@@ -18,6 +19,7 @@ function PesanKolom({ pesan }) {
 // Supabase dipanggil di server lewat Server Action `ubahPermintaan`.
 export default function FormUbahPermintaan({ permintaan }) {
   const [state, kirim, sedangProses] = useActionState(ubahPermintaan, null);
+  useToastHasil(state);
   const nilai = state?.nilai ?? {
     status: permintaan.status,
     metode: permintaan.metode,
@@ -78,15 +80,6 @@ export default function FormUbahPermintaan({ permintaan }) {
         aria-invalid={!!error.catatan_admin}
       />
       <PesanKolom pesan={error.catatan_admin} />
-
-      {state?.pesan && (
-        <p
-          role={state.berhasil ? "status" : "alert"}
-          className={`text-sm font-semibold ${state.berhasil ? "text-green-700" : "text-bahaya"}`}
-        >
-          {state.pesan}
-        </p>
-      )}
 
       <Tombol
         type="submit"

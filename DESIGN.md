@@ -40,6 +40,8 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 | `Tombol` | Tombol dan tautan berbentuk tombol (varian `utama`, `garis`, `bahaya`; ukuran `normal`, `kecil`). Tinggi minimal 44 px |
 | `Wadah` | Pembatas lebar konten: maksimal 1200 px, jarak tepi 18 px di HP dan 24 px di layar lebar |
 | `TombolWhatsAppMelayang` | Tombol WhatsApp bulat di kanan bawah, tampil di semua halaman kecuali `/admin` |
+| `PenyediaToast` / `useToast` | Notifikasi toast (`components/Toast.jsx`), sudah terpasang di `app/layout.jsx` |
+| `DialogKonfirmasi` | Dialog modal untuk aksi berbahaya (misalnya hapus) |
 | `MunculSaatScroll` | Pembungkus agar konten muncul halus saat pertama masuk layar |
 | `Input` | Kolom isian beserta label, termasuk textarea |
 | `KartuProduk` | Kartu di katalog |
@@ -78,6 +80,26 @@ Gerak dipakai seperlunya, halus, dan tidak mengganggu.
 
 - Jika pengguna mengaktifkan `prefers-reduced-motion: reduce`, semua animasi dan transisi dimatikan di `app/globals.css`.
 - Konten tidak boleh bergantung pada animasi untuk terlihat: elemen `muncul-saat-scroll` tetap tampil penuh saat animasi mati, saat JavaScript mati, atau saat browser tidak punya `IntersectionObserver`.
+
+## Notifikasi
+
+Pakai toast dari `useToast()` untuk pesan berhasil atau gagal umum. Jangan menulis paragraf pesan berhasil/gagal di dalam form.
+
+| Jenis | Tampilan | Lama tampil | Peran untuk pembaca layar |
+| --- | --- | --- | --- |
+| Berhasil | Garis kiri hijau, ikon centang | Hilang sendiri setelah 4 detik | `role="status"` (polite) |
+| Gagal | Garis kiri merah (`bahaya`), ikon silang | Bertahan sampai ditutup | `role="alert"` |
+| Info | Garis kiri biru (`utama`), ikon i | Hilang sendiri setelah 6 detik | `role="status"` (polite) |
+
+- Kartu putih, sudut 14 px, bayangan, tombol tutup. Maksimal 3 toast sekaligus (yang terlama hilang).
+- Posisi: atas tengah di HP, kanan atas di desktop, di bawah header. Tidak boleh menutupi tombol WhatsApp melayang atau menu bawah admin.
+- Masuk dengan geser dari atas + fade (`animate-masuk-atas`); mati saat reduced motion.
+- Dari form dengan Server Action: panggil `useToastHasil(state)` (atau `toast.dariHasil(state)` di `useEffect`). Ia memilih sendiri: error per kolom → toast gagal "Periksa kembali isian yang ditandai.", berhasil → toast hijau, gagal → toast merah.
+- Error per kolom tetap di bawah kolomnya: teks kecil merah, garis kolom merah, dan `aria-invalid` + `aria-describedby`.
+- Setelah redirect, tampilkan toast lewat `?notif=<kunci>`. Kunci dan teksnya hanya di `lib/notifikasi.js`; teks dari URL tidak pernah ditampilkan. `?notif` dihapus otomatis dari URL setelah toast tampil.
+- Jika komponen bisa hilang setelah aksi berhasil (misalnya baris yang dihapus), panggil toast di dalam fungsi aksinya, bukan di `useEffect`.
+- Konfirmasi aksi berbahaya memakai `DialogKonfirmasi`, bukan `window.confirm`. Fokus awal ke "Batal"; Esc atau klik latar menutup.
+- Pengecualian: form Ajukan servis yang berhasil memakai kartu sukses besar di tempat form (nomor permintaan, "Salin nomor", ringkasan WhatsApp, "Ajukan servis lain"), bukan toast.
 
 ## Bahasa
 

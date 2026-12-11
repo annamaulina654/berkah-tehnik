@@ -3,12 +3,14 @@
 import { useActionState } from "react";
 import Input from "@/components/Input";
 import Tombol from "@/components/Tombol";
+import { useToastHasil } from "@/components/Toast";
 import { gantiPassword } from "@/app/admin/actions";
 
 // Form ganti password. Hanya mengirim data ke Server Action `gantiPassword`;
 // Supabase dipanggil di server, bukan di sini. Isian dikosongkan otomatis setelah dikirim.
 export default function FormGantiPassword() {
   const [state, kirim, sedangProses] = useActionState(gantiPassword, null);
+  useToastHasil(state);
 
   return (
     <form action={kirim} className="flex max-w-sm flex-col gap-4">
@@ -26,14 +28,6 @@ export default function FormGantiPassword() {
         autoComplete="new-password"
         required
       />
-      {state?.pesan && (
-        <p
-          role={state.berhasil ? "status" : "alert"}
-          className={`text-sm font-semibold ${state.berhasil ? "text-green-700" : "text-bahaya"}`}
-        >
-          {state.pesan}
-        </p>
-      )}
       <Tombol
         type="submit"
         disabled={sedangProses}
