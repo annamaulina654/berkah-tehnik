@@ -1,5 +1,6 @@
 import FormPermintaan from "@/components/FormPermintaan";
 import { buatSupabaseServer } from "@/lib/supabase/server";
+import Wadah from "@/components/Wadah";
 
 export const metadata = { title: "Ajukan Permintaan Servis" };
 
@@ -29,7 +30,7 @@ export default async function HalamanAjukan({ searchParams }) {
   const layananTerpilih = daftarLayanan.some((l) => String(l.id) === layanan) ? layanan : undefined;
 
   return (
-    <div className="py-8 md:py-12">
+    <Wadah className="py-8 md:py-12">
       <div className="max-w-2xl rounded-[20px] border border-garis bg-latar p-5 shadow-sm sm:p-8">
         <div className="mb-6 border-b border-garis pb-6">
           <p className="inline-flex items-center gap-2 text-xs font-semibold text-utama">
@@ -54,6 +55,6 @@ export default async function HalamanAjukan({ searchParams }) {
           <FormPermintaan daftarLayanan={daftarLayanan} layananTerpilih={layananTerpilih} />
         )}
       </div>
-    </div>
+    </Wadah>
   );
 }

@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import MunculSaatScroll from "@/components/MunculSaatScroll";
+import Wadah from "@/components/Wadah";
 import { toko } from "@/lib/toko";
 
 // 6285788586366 -> 0857-8858-6366
@@ -9,54 +10,71 @@ function formatNomor(nomor) {
 }
 
 const tautan = [
-  { href: "/#judul-produk", label: "Layanan" },
+  { href: "/#layanan", label: "Layanan" },
   { href: "/ajukan", label: "Ajukan servis" },
   { href: "/admin", label: "Masuk sebagai admin" },
 ];
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t-2 border-aksen bg-permukaan">
-      <MunculSaatScroll className="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm text-teks md:grid-cols-3">
-        <div className="flex flex-col gap-2">
-          <p className="text-lg font-extrabold tracking-tight text-utama">{toko.nama}</p>
-          <p className="max-w-xs leading-relaxed">{toko.tagline}</p>
-        </div>
+    <footer id="kontak" className="bg-utama-gelap pt-16 pb-7 text-[14.5px] text-white/75">
+      <Wadah>
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <p className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
+              <Image
+                src="/logo-berkah-tehnik.png"
+                alt=""
+                width={42}
+                height={42}
+                className="h-[42px] w-[42px] shrink-0 rounded-full bg-white"
+              />
+              {toko.nama}
+            </p>
+            <p className="mt-3.5 max-w-xs leading-relaxed">{toko.tagline}.</p>
+          </div>
 
-        <div className="flex flex-col gap-2">
-          <h2 className="font-bold text-utama">Kontak</h2>
-          <p className="leading-relaxed">{toko.alamat}</p>
-          <p>
-            WhatsApp:{" "}
-            <a
-              href={`https://wa.me/${toko.nomorWhatsApp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-utama underline underline-offset-4 hover:text-utama-gelap"
-            >
-              {formatNomor(toko.nomorWhatsApp)}
-            </a>
-          </p>
-          <p>Wilayah layanan: Bangkalan dan Surabaya</p>
-          <p>{toko.jamBuka}</p>
-        </div>
-
-        <nav aria-label="Tautan footer" className="flex flex-col gap-2">
-          <h2 className="font-bold text-utama">Tautan</h2>
-          <ul className="flex flex-col">
-            {tautan.map((t) => (
-              <li key={t.href}>
-                <Link
-                  href={t.href}
-                  className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-200 hover:text-utama hover:underline"
+          <div>
+            <h2 className="mb-3.5 text-[15px] font-bold text-white">Kontak</h2>
+            <ul className="flex flex-col gap-2.5 leading-relaxed">
+              <li>
+                WhatsApp{" "}
+                <a
+                  href={`https://wa.me/${toko.nomorWhatsApp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline-offset-4 transition-colors duration-200 hover:text-white hover:underline"
                 >
-                  {t.label}
-                </Link>
+                  {formatNomor(toko.nomorWhatsApp)}
+                </a>
               </li>
-            ))}
-          </ul>
-        </nav>
-      </MunculSaatScroll>
+              <li>{toko.alamat}</li>
+              <li>{toko.jamBuka}</li>
+            </ul>
+          </div>
+
+          <nav aria-label="Tautan footer">
+            <h2 className="mb-3.5 text-[15px] font-bold text-white">Tautan</h2>
+            <ul className="flex flex-col">
+              {tautan.map((t) => (
+                <li key={t.href}>
+                  <Link
+                    href={t.href}
+                    className="inline-flex min-h-10 items-center underline-offset-4 transition-colors duration-200 hover:text-white hover:underline focus-visible:outline-white"
+                  >
+                    {t.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="mt-11 flex flex-col gap-1.5 border-t border-white/10 pt-5 text-[13px] sm:flex-row sm:justify-between">
+          <span>© {new Date().getFullYear()} {toko.nama}</span>
+          <span>Bangkalan · Surabaya</span>
+        </div>
+      </Wadah>
     </footer>
   );
 }

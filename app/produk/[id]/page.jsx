@@ -4,6 +4,7 @@ import TombolWhatsApp from "@/components/TombolWhatsApp";
 import LabelHarga from "@/components/LabelHarga";
 import Tombol from "@/components/Tombol";
 import { buatSupabaseServer } from "@/lib/supabase/server";
+import Wadah from "@/components/Wadah";
 
 async function ambilLayanan(id) {
   try {
@@ -37,12 +38,12 @@ export default async function HalamanDetailProduk({ params }) {
 
   if (gagal) {
     return (
-      <section className="flex flex-col gap-4 py-8 md:py-12">
+      <Wadah as="section" className="flex flex-col gap-4 py-8 md:py-12">
         <TautanKembali />
         <p role="alert" className="rounded-2xl border border-bahaya px-4 py-6 text-bahaya">
           Layanan gagal dimuat. Coba muat ulang halaman.
         </p>
-      </section>
+      </Wadah>
     );
   }
 
@@ -51,7 +52,7 @@ export default async function HalamanDetailProduk({ params }) {
   }
 
   return (
-    <article className="flex flex-col gap-6 py-8 md:py-12">
+    <Wadah as="article" className="flex flex-col gap-6 py-8 md:py-12">
       <TautanKembali />
       <div className="grid gap-8 md:grid-cols-2 md:items-start">
         <img
@@ -100,7 +101,7 @@ export default async function HalamanDetailProduk({ params }) {
           </ul>
 
           {/* Di HP tombol aksi menempel di bawah layar selama kolom info terlihat. */}
-          <div className="sticky bottom-0 z-30 -mx-4 mt-2 flex flex-col gap-2 border-t border-garis bg-latar/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] supports-[backdrop-filter]:bg-latar/85 supports-[backdrop-filter]:backdrop-blur-md sm:flex-row sm:flex-wrap md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
+          <div className="sticky bottom-0 z-30 -mx-[18px] mt-2 flex flex-col gap-2 border-t border-garis bg-latar/95 px-[18px] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] supports-[backdrop-filter]:bg-latar/85 supports-[backdrop-filter]:backdrop-blur-md sm:-mx-6 sm:flex-row sm:flex-wrap sm:px-6 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
             <TombolWhatsApp produk={produk} />
             <Tombol href={`/ajukan?layanan=${produk.id}`} className="px-5 text-base">
               Ajukan servis
@@ -108,7 +109,7 @@ export default async function HalamanDetailProduk({ params }) {
           </div>
         </div>
       </div>
-    </article>
+    </Wadah>
   );
 }
 

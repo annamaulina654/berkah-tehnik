@@ -7,6 +7,7 @@ import GarisAngin from "@/components/GarisAngin";
 import FilterLayanan, { DAFTAR_KATEGORI } from "@/components/FilterLayanan";
 import { buatSupabaseServer } from "@/lib/supabase/server";
 import { toko } from "@/lib/toko";
+import Wadah from "@/components/Wadah";
 
 // Selalu ambil data terbaru dari database setiap kali halaman dibuka.
 export const dynamic = "force-dynamic";
@@ -86,7 +87,7 @@ export default async function HalamanKatalog({ searchParams }) {
   const { daftar: daftarLayanan, gagal } = await ambilDaftarLayanan({ kategori, q });
 
   return (
-    <div className="flex flex-col gap-16 py-6 sm:gap-20 sm:py-8">
+    <Wadah className="flex flex-col gap-16 py-6 sm:gap-20 sm:py-8">
       {/* 1. Hero */}
       <MunculSaatScroll
         as="section"
@@ -182,7 +183,7 @@ export default async function HalamanKatalog({ searchParams }) {
       </section>
 
       {/* 3. Cara kerja */}
-      <MunculSaatScroll as="section" aria-labelledby="judul-cara-kerja" className="flex flex-col gap-5">
+      <MunculSaatScroll as="section" id="cara-kerja" aria-labelledby="judul-cara-kerja" className="flex flex-col gap-5">
         <h2 id="judul-cara-kerja" className="text-2xl font-extrabold tracking-tight text-utama">
           Cara kerja
         </h2>
@@ -223,6 +224,6 @@ export default async function HalamanKatalog({ searchParams }) {
           <TombolChatWhatsApp className="focus-visible:outline-white!" />
         </div>
       </MunculSaatScroll>
-    </div>
+    </Wadah>
   );
 }

@@ -15,20 +15,28 @@
 
   --color-utama: #0b2e59;
   --color-utama-gelap: #071f3d;
+  --color-utama-terang: #12407a;
 
   /* Aksen turquoise: hanya untuk hiasan (garis, ikon, latar lembut), bukan teks. */
   --color-aksen: #14b8c4;
   --color-aksen-lembut: #e6f7f8;
+
+  /* Hijau WhatsApp. Teks/ikon di atasnya memakai utama-gelap supaya kontras cukup. */
+  --color-wa: #25d366;
+  --color-wa-gelap: #128c4a;
 
   --color-harga: #0e6f78;
   --color-harga-latar: #d9f4f5;
 
   --color-bahaya: #b42318;
 
-  /* Animasi. Dipakai sebagai kelas: animate-muncul, animate-putar-pelan, animate-hembus. */
+  /* Animasi. Dipakai sebagai kelas, misalnya animate-muncul atau animate-denyut. */
   --animate-muncul: muncul 500ms ease-out both;
-  --animate-putar-pelan: putar-pelan 6s linear infinite;
-  --animate-hembus: hembus 3s ease-in-out infinite;
+  --animate-putar-pelan: putar 6s linear infinite;
+  --animate-putar: putar 30s linear infinite;
+  --animate-hembus: hembus 2.8s ease-in-out infinite;
+  --animate-apung: apung 5s ease-in-out infinite;
+  --animate-denyut: denyut 2.4s ease-out infinite;
 
   @keyframes muncul {
     from {
@@ -41,7 +49,7 @@
     }
   }
 
-  @keyframes putar-pelan {
+  @keyframes putar {
     to {
       transform: rotate(360deg);
     }
@@ -51,11 +59,32 @@
     0%,
     100% {
       transform: translateX(0);
-      opacity: 0.6;
+      opacity: 0.55;
     }
     50% {
-      transform: translateX(8px);
+      transform: translateX(10px);
       opacity: 1;
+    }
+  }
+
+  @keyframes apung {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes denyut {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
     }
   }
 }
