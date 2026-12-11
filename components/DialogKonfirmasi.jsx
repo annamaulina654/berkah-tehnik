@@ -2,6 +2,16 @@
 
 import { useEffect, useId, useRef } from "react";
 
+const IKON = {
+  hapus: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />,
+  keluar: (
+    <>
+      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+      <path d="M10 17l-5-5 5-5M5 12h11" />
+    </>
+  ),
+};
+
 // Dialog konfirmasi modal memakai <dialog> bawaan browser (showModal):
 // halaman di belakangnya tidak bisa diklik/difokus, Esc menutup.
 // Tambahan: fokus awal ke "Batal", Tab berputar di dalam dialog, klik latar menutup.
@@ -12,6 +22,8 @@ export default function DialogKonfirmasi({
   labelKonfirmasi = "Hapus",
   labelProses = "Menghapus...",
   sedangProses = false,
+  nada = "bahaya", // warna tombol konfirmasi: "bahaya" (merah) atau "utama" (biru tua)
+  ikon = "hapus", // "hapus" (tempat sampah) atau "keluar" (pintu keluar)
   onBatal,
   onKonfirmasi,
 }) {
@@ -65,9 +77,14 @@ export default function DialogKonfirmasi({
     >
       <div className="animate-muncul rounded-[20px] bg-latar p-6 text-left shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)]">
         <div className="flex items-start gap-3.5">
-          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bahaya/10 text-bahaya">
+          <span
+            aria-hidden="true"
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+              nada === "utama" ? "bg-aksen-lembut text-utama" : "bg-bahaya/10 text-bahaya"
+            }`}
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+              {IKON[ikon] ?? IKON.hapus}
             </svg>
           </span>
           <div className="min-w-0">
@@ -93,7 +110,9 @@ export default function DialogKonfirmasi({
             type="button"
             onClick={onKonfirmasi}
             disabled={sedangProses}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-bahaya px-4 text-sm font-semibold text-white transition-[filter] duration-200 hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-70"
+            className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-semibold text-white transition-[filter,background-color] duration-200 disabled:cursor-not-allowed disabled:opacity-70 ${
+              nada === "utama" ? "bg-utama hover:bg-utama-gelap" : "bg-bahaya hover:brightness-90"
+            }`}
           >
             {sedangProses ? labelProses : labelKonfirmasi}
           </button>

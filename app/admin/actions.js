@@ -42,7 +42,7 @@ export async function keluar() {
     console.error("Keluar gagal diproses:", err.message);
   }
 
-  redirect("/admin/login");
+  redirect("/admin/login?notif=berhasil-keluar");
 }
 
 export async function gantiPassword(stateSebelumnya, formData) {

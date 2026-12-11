@@ -22,6 +22,12 @@ const ikon = {
   layanan: (
     <path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.2-.6-.6-2.2 2.2-2.6Z" />
   ),
+  laporan: (
+    <>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    </>
+  ),
   password: (
     <>
       <rect x="4" y="11" width="16" height="10" rx="2" />
@@ -34,6 +40,7 @@ const menu = [
   { href: "/admin/ringkasan", label: "Ringkasan", ikon: "ringkasan", cocok: (p) => p.startsWith("/admin/ringkasan") },
   { href: "/admin/permintaan", label: "Permintaan", ikon: "permintaan", cocok: (p) => p.startsWith("/admin/permintaan") },
   { href: "/admin", label: "Layanan", ikon: "layanan", cocok: (p) => p === "/admin" || p.startsWith("/admin/produk") },
+  { href: "/admin/laporan", label: "Laporan", ikon: "laporan", cocok: (p) => p.startsWith("/admin/laporan") },
   { href: "/admin/password", label: "Ganti password", labelPendek: "Password", ikon: "password", cocok: (p) => p.startsWith("/admin/password") },
 ];
 
@@ -65,7 +72,7 @@ export default function NavAdminKlien({ jumlahMenunggu }) {
 
   return (
     <>
-      <nav aria-label="Menu admin" className="-mt-8 mb-2 hidden border-b border-garis md:block">
+      <nav aria-label="Menu admin" className="-mt-8 mb-2 hidden border-b border-garis md:block print:hidden">
         <ul className="flex gap-1">
           {daftar.map((m) => (
             <li key={m.href}>
@@ -94,15 +101,15 @@ export default function NavAdminKlien({ jumlahMenunggu }) {
 
       <nav
         aria-label="Menu admin"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-garis bg-latar/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(11_46_89/0.08)] supports-[backdrop-filter]:bg-latar/85 supports-[backdrop-filter]:backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 print:hidden border-t border-garis bg-latar/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(11_46_89/0.08)] supports-[backdrop-filter]:bg-latar/85 supports-[backdrop-filter]:backdrop-blur-md md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {daftar.map((m) => (
             <li key={m.href}>
               <Link
                 href={m.href}
                 aria-current={m.aktif ? "page" : undefined}
-                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold transition-colors duration-200 ${
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10.5px] leading-tight font-semibold transition-colors duration-200 ${
                   m.aktif ? "text-utama" : "text-teks-lembut hover:text-utama"
                 }`}
               >

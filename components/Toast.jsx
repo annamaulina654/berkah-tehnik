@@ -77,7 +77,7 @@ export function PenyediaToast({ children }) {
 
       {/* HP: atas tengah, di bawah header. Desktop: kanan atas. Jauh dari tombol WA melayang
           dan menu bawah admin yang ada di bawah layar. Wilayah live selalu ada di DOM. */}
-      <div className="pointer-events-none fixed inset-x-3 top-[72px] z-[80] flex flex-col gap-2 sm:inset-x-auto sm:top-20 sm:right-4 sm:w-[360px]">
+      <div className="pointer-events-none fixed inset-x-3 top-[72px] z-[80] print:hidden flex flex-col gap-2 sm:inset-x-auto sm:top-20 sm:right-4 sm:w-[360px]">
         <div role="alert" className="flex flex-col gap-2">
           {gagal.map((t) => (
             <KartuToast key={t.id} toast={t} onTutup={tutup} />
