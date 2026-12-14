@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { buatSupabaseServer } from "@/lib/supabase/server";
+import { kirimNotifikasiPermintaanBaru } from "@/lib/push";
 import { buatSupabaseSesi } from "@/lib/supabase/sesi";
 import {
   ambilTeks,
@@ -77,6 +79,18 @@ export async function kirimPermintaan(stateSebelumnya, formData) {
     console.error("Permintaan servis gagal disimpan:", err.message);
     return { versi, berhasil: false, pesan: PESAN_GAGAL_SIMPAN, nilai };
   }
+
+  // Notifikasi push ke admin dijalankan SETELAH respons terkirim: pelanggan tidak menunggu,
+  // dan kegagalan notifikasi tidak membuat form gagal. (Kiriman bot sudah keluar lebih awal.)
+  const layananNotif = namaLayanan;
+  const kodeNotif = kode;
+  after(async () => {
+    try {
+      await kirimNotifikasiPermintaanBaru({ kode: kodeNotif, layanan: layananNotif });
+    } catch (err) {
+      console.error("Notifikasi push gagal diproses:", err.message);
+    }
+  });
 
   return {
     versi,
