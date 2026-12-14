@@ -69,6 +69,7 @@ Gunakan komponen yang sudah ada sebelum membuat yang baru:
 | `DaftarPermintaan` | Daftar permintaan admin dengan filter status dan pencarian instan |
 | `KerangkaAdmin` / `NavAdmin` | Bilah atas admin dan menu (tab di desktop, menu bawah di HP) |
 | `TombolKeluar` | Tombol Keluar admin dengan dialog konfirmasi |
+| `TombolNotifikasi` | Kartu di Ringkasan admin untuk mengaktifkan atau mematikan notifikasi push di perangkat itu. Keadaan: tidak didukung (petunjuk pasang ke Layar Utama untuk iPhone), izin ditolak (petunjuk mengizinkan lagi), belum aktif ("Aktifkan notifikasi", biru), aktif ("Matikan notifikasi", garis). Hasil lewat toast |
 
 ## Tata letak
 

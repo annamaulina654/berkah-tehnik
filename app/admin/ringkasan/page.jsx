@@ -1,6 +1,7 @@
 import Link from "next/link";
 import NavAdmin from "@/components/NavAdmin";
 import Tombol from "@/components/Tombol";
+import TombolNotifikasi from "@/components/TombolNotifikasi";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { LABEL_METODE, formatTanggal } from "@/lib/permintaan";
 import KeadaanKosong from "@/components/KeadaanKosong";
@@ -146,6 +147,9 @@ export default async function HalamanRingkasan() {
           </li>
         ))}
       </ul>
+
+      {/* Kunci publik VAPID dibaca di server lalu dikirim sebagai prop. */}
+      <TombolNotifikasi kunciPublik={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
 
       <section
         aria-labelledby="judul-terbaru"

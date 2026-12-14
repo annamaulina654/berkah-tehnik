@@ -4,7 +4,7 @@
 // Katalog, harga, /admin, /ajukan, Server Action, dan semua permintaan selain GET
 // selalu lewat jaringan dan tidak pernah disimpan.
 
-const VERSI_CACHE = "berkah-tehnik-v3";
+const VERSI_CACHE = "berkah-tehnik-v4";
 const HALAMAN_OFFLINE = "/offline";
 const LOGO = "/logo-berkah-tehnik.png";
 const ISI_AWAL = [
@@ -72,6 +72,53 @@ self.addEventListener("fetch", (event) => {
   }
   // Selain itu (data katalog, RSC, foto layanan, halaman lain): biarkan browser
   // mengambil dari jaringan, tidak disimpan.
+});
+
+// ---------- Notifikasi push admin ----------
+// Isi dari server (lib/push.js): { judul, isi, url, tag }. Tanpa data pribadi pelanggan.
+
+// Hanya tautan di bawah /admin yang boleh dibuka dari notifikasi.
+function urlAdmin(url) {
+  return typeof url === "string" && /^\/admin(\/|$|\?)/.test(url) ? url : "/admin/permintaan";
+}
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.judul || "Permintaan servis baru", {
+      body: data.isi || "",
+      icon: "/icons/icon-192.png",
+      tag: data.tag || "permintaan-baru", // berisi kode permintaan
+      data: { url: urlAdmin(data.url) },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const tujuan = new URL(urlAdmin(event.notification.data?.url), self.location.origin);
+
+  event.waitUntil(
+    (async () => {
+      const jendela = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      // 1. Jendela yang sudah membuka halaman tujuan: fokuskan.
+      const sama = jendela.find((c) => new URL(c.url).pathname === tujuan.pathname);
+      if (sama) return sama.focus();
+      // 2. Jendela admin lain yang terbuka: fokuskan lalu pindah ke halaman tujuan.
+      const admin = jendela.find((c) => /^\/admin(\/|$)/.test(new URL(c.url).pathname));
+      if (admin) {
+        await admin.focus();
+        return "navigate" in admin ? admin.navigate(tujuan.href) : undefined;
+      }
+      // 3. Belum ada: buka jendela baru.
+      return self.clients.openWindow(tujuan.href);
+    })()
+  );
 });
 
 // Ambil dari cache; jika belum ada, ambil dari jaringan lalu simpan (hanya respons sukses).

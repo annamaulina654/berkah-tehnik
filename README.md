@@ -68,6 +68,7 @@ Dibuat untuk tugas akhir **CHAT Online 2026 (Creative Hub for App Talent)**, dar
    | 2 | `docs/permintaan-servis.sql` | Tabel `permintaan_servis` dan RLS (pengunjung hanya boleh mengirim) |
    | 3 | `docs/kode-permintaan.sql` | Kolom nomor permintaan `BT-XXXXXX` |
    | 4 | `docs/storage-foto-layanan.sql` | Bucket foto layanan dan aturan aksesnya |
+   | 5 | `docs/langganan-push.sql` | Tabel `langganan_push` untuk notifikasi push admin (hanya admin yang login) |
 
    Data layanan Berkah Tehnik diisi lewat **Table Editor** atau halaman admin. Buat satu akun admin di **Authentication > Users** dan matikan pendaftaran akun baru.
 
@@ -80,8 +81,13 @@ Dibuat untuk tugas akhir **CHAT Online 2026 (Creative Hub for App Talent)**, dar
    | `SUPABASE_SECRET_KEY` | Supabase > API Keys (rahasia, hanya server) |
    | `GEMINI_API_KEY` | Google AI Studio (rahasia, hanya server) |
    | `GEMINI_MODEL` | Opsional, default `gemini-3.5-flash-lite` |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Kunci publik VAPID dari `npx web-push generate-vapid-keys` (boleh terlihat di browser) |
+   | `VAPID_PRIVATE_KEY` | Kunci privat VAPID dari perintah yang sama (rahasia, tanpa awalan `NEXT_PUBLIC_`) |
+   | `VAPID_SUBJECT` | Kontak pengirim notifikasi, format `mailto:email@contoh.com` |
 
    Isi variabel yang sama di **Vercel > Settings > Environment Variables**, lalu Redeploy.
+
+   Kunci VAPID cukup dibuat sekali dan dipakai sama di laptop dan Vercel. Jika kunci diganti, semua perangkat admin harus mengaktifkan notifikasi lagi. Jika salah satu variabel VAPID kosong, notifikasi push dilewati tanpa error.
 
 4. Jalankan:
 
@@ -112,6 +118,7 @@ Pesan commit memakai format Conventional Commits (`feat:`, `fix:`, `docs:`, `sty
 - Secret key dan kunci Gemini hanya ada di server (`.env.local` dan Vercel), tidak di-commit, dan tanpa awalan `NEXT_PUBLIC_`.
 - Upload foto dibatasi JPEG/PNG/WebP maks. 3 MB, dan isi file diperiksa di server.
 - Laporan CSV hanya untuk admin dan mencegah rumus berbahaya saat dibuka di Excel.
+- Notifikasi push hanya berisi nomor permintaan dan nama layanan (tanpa nama, WhatsApp, alamat, atau keluhan pelanggan) karena tampil di layar kunci. Secret key dipakai untuk membaca langganan dan menghapus langganan kedaluwarsa (`lib/push.js`); simpan dan hapus langganan dari admin tetap lewat sesi login.
 
 ## Isi repo
 
