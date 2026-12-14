@@ -4,7 +4,7 @@
 // Katalog, harga, /admin, /ajukan, Server Action, dan semua permintaan selain GET
 // selalu lewat jaringan dan tidak pernah disimpan.
 
-const VERSI_CACHE = "berkah-tehnik-v4";
+const VERSI_CACHE = "berkah-tehnik-v5";
 const HALAMAN_OFFLINE = "/offline";
 const LOGO = "/logo-berkah-tehnik.png";
 const ISI_AWAL = [
@@ -14,6 +14,7 @@ const ISI_AWAL = [
   "/icons/icon-512.png",
   "/icons/icon-maskable-192.png",
   "/icons/icon-maskable-512.png",
+  "/icons/badge-96.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -92,7 +93,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.judul || "Permintaan servis baru", {
       body: data.isi || "",
-      icon: "/icons/icon-192.png",
+      icon: "/icons/icon-192.png", // logo berwarna, gambar besar di notifikasi
+      badge: "/icons/badge-96.png", // ikon kecil putih transparan untuk status bar Android
       tag: data.tag || "permintaan-baru", // berisi kode permintaan
       data: { url: urlAdmin(data.url) },
     })
